@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { StoreProvider } from '@/components/Store';
+import { ChatProvider } from '@/components/Chat';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <StoreProvider><Header /><main id="app">{children}</main><Footer /></StoreProvider>
+        <StoreProvider><ChatProvider><Header /><main id="app">{children}</main><Footer /></ChatProvider></StoreProvider>
       </body>
     </html>
   );

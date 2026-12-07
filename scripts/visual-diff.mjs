@@ -16,6 +16,9 @@ const PAGES = [
   ['item-auction', '#item-13', '/item/13'],
   ['item-own-store', '#item-40', '/item/40'],
   ['item-apparel', '#item-61', '/item/61'],
+  ['store-northfold-packs', '#store-northfold-packs', '/store/northfold-packs'],
+  ['store-meridian-time', '#store-meridian-time', '/store/meridian-time'],
+  ['store-tidewater-athletic', '#store-tidewater-athletic', '/store/tidewater-athletic'],
 ];
 const WIDTHS = [1440, 390];
 // Time-driven nodes are hidden on both sides so they do not count as differences.

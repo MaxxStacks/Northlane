@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import { CAT, P, M, OTHER, DN, DIM, PAYN, BID, RV, alerts as seedAlerts, lists as seedLists, usd, num, st, sp, pr, live, cur, inc, pct, off, rsum, shipTo, sc, gtin, mpn, itemNo, serial, level, auth, dfmt, liveOf, flashOn, pocket } from '@/lib/catalog';
 import { itemHref, searchHref, storeHref } from '@/lib/routes';
 import { useStore } from './Store';
+import { useChat } from './Chat';
 import { Countdown } from './Countdown';
 import { Heart } from './icons';
 import { Img, Logo, Rail, SectionHead, ShipText } from './Tile';
@@ -34,6 +35,7 @@ function PriceChart({ p }: { p: any }) {
 export function ItemView({ id }: { id: number }) {
   const p = pr(id);
   const { watch, follow, toggleWatch, toggleFollow, toast, addCart, dest, setDest } = useStore();
+  const { openChat } = useChat();
   const [im, setIm] = useState<number | 'v' | 'c'>(0), [qty, setQty] = useState(1), [size, setSize] = useState(p?.sizes ? 'M' : ''), [tab, setTab] = useState('about');
   const [auc, setAuc] = useState(() => p ? { bid: p.bid, bids: p.bids, you: p.you, mine: p.mine, max: p.max, hist: p.hist } : null);
   const [bidErr, setBidErr] = useState(''), [bidIn, setBidIn] = useState('');
@@ -127,7 +129,7 @@ export function ItemView({ id }: { id: number }) {
       <div className="lp2"><div><div className="tabs">{tl2.map(t => <button className={tab === t[0] ? 'on' : ''} onClick={() => setTab(t[0])} key={t[0]}>{t[1]}</button>)}</div><div style={{ padding: '22px 0' }}>{tabs[tab] || tabs.about}</div></div>
         <aside className="box col" style={{ gap: 16, alignSelf: 'start' }}><div className="row sp"><Link className="row nw" href={storeHref(s.h)}><Logo s={s} /><span><b style={{ fontSize: 16, display: 'block' }}>{s.n}</b><span className="sm subc">{s.fb ? `${s.pos}% positive feedback` : 'New seller'}</span></span></Link><span><span className="tag gr">Verified Shopify store</span><LevelTag s={s} /></span></div>
           <div className="sm subc">{num(s.fb)} feedback, {num(s.sold)} items sold, on Northlane since {s.since}</div>{s.fb ? <Dsr s={s} /> : null}
-          <div className="row nw"><Link className="btn sml s" style={{ flex: 1 }} href={storeHref(s.h)}>Visit store</Link><button className="btn sml q" style={{ flex: 1 }} onClick={() => toggleFollow(s.id)}>{follow.has(s.id) ? 'Saved' : 'Save seller'}</button><button className="btn sml q" style={{ flex: 1 }} onClick={() => toast('Seller messaging is not ported yet')}>Contact seller</button></div>
+          <div className="row nw"><Link className="btn sml s" style={{ flex: 1 }} href={storeHref(s.h)}>Visit store</Link><button className="btn sml q" style={{ flex: 1 }} onClick={() => toggleFollow(s.id)}>{follow.has(s.id) ? 'Saved' : 'Save seller'}</button><button className="btn sml q" style={{ flex: 1 }} onClick={() => openChat(s.id, p.id)}>Contact seller</button></div>
           <div><b>Recent feedback</b><FeedbackRows s={s} n={3} /></div></aside></div>
       {fb2.length === 2 ? <section className="sec"><SectionHead title="Frequently bought together" /><div className="fbt">{three.map((y: any, i: number) => <Fragment key={y.id}>{i ? <span className="pl">+</span> : null}<Link className="ph" href={itemHref(y.id)} aria-label={y.t}><Img k={y.im[0]} /></Link></Fragment>)}<div className="col" style={{ gap: 6, marginLeft: 10 }}><span className="subc">Total for all three</span><span className="pr">{usd(p.price + fb2[0].price + fb2[1].price)}</span><button className="btn s" onClick={() => { addCart(3); toast('All three added to your cart'); }}>Add all three to cart</button></div></div><div className="sm subc" style={{ marginTop: 10 }}>{three.map((y: any, i: number) => <Fragment key={y.id}>{i ? '  +  ' : null}{y.t} <b>{usd(y.price)}</b></Fragment>)}</div></section> : null}
       {sim.length > 1 ? <section className="sec"><SectionHead title="Compare similar listings" /><div className="scroll"><table className="dt" style={{ minWidth: 820 }}><tbody><tr><th>Listing</th><th>Seller</th><th>Feedback</th><th>Condition</th><th className="r">Price</th><th className="r">Shipping</th><th className="r">Total</th><th></th></tr>
