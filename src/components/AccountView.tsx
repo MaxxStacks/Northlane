@@ -16,7 +16,7 @@ export const WhoTag = ({ c, w }: { c: any; w: string }) => (w === 'nl' ? <span c
 
 function CasesTab() {
   const { cases, updateCases, toast } = useStore(), { openChat } = useChat();
-  const [sel, setSel] = useState('C-20391'), [txt, setTxt] = useState('');
+  const sq = useSearchParams(), [sel, setSel] = useState(sq.get('case') || 'C-20391'), [txt, setTxt] = useState('');
   const mine = cases.filter(c => c.mine), c = mine.find(x => x.no === sel) || mine[0];
   if (!mine.length) return <div className="empty">You have no cases. If a seller has not fixed a problem with an order, <Link className="a" href="/help/case">open a case</Link>.</div>;
   const p = pr(c.pid), s = st(c.s), step = c.st === 'Awaiting seller' ? 1 : c.st === 'Under review' ? 2 : 4, done = c.st.startsWith('Resolved');

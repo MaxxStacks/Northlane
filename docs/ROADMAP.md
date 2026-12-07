@@ -12,14 +12,14 @@ Done = passes `npm run visual` at 1440 px and 390 px. Everything runs on sample 
 | `item-N` (gallery, video, specs, identifiers, pay-later, shipping to US/CA, bids, reviews, Q&A, price history, upsell, coupon, live banner, seller fee panel, compare, other sellers) | `/item/N` | Done (0.005–0.007% on four listings). Make offer (accept / counter / decline) and write a review with photo or video are done. Simplified: bidding does not simulate rival bidders |
 | `store-handle` (seller page: announcement bar, ticker, banner, featured listing, coupons, promotions, volume pricing, live offer, shop / sale / about / feedback tabs, store search and sort) | `/store/handle` | Done (0.001–0.006% on three stores; tabs and search also compared) |
 | `stores` | `/stores` | Done (0.002–0.003%) |
-| `account` (summary, bids and offers, second-chance offers, watchlist, purchases with feedback, saved searches, saved sellers, messages, lists and alerts, Plus and credit, cases) | `/account` | Done (all ten tabs and ten follow-up states compared side by side, 0.000–0.008%). "Get help" on an order links to the case form, not ported yet |
+| `account` (summary, bids and offers, second-chance offers, watchlist, purchases with feedback, saved searches, saved sellers, messages, lists and alerts, Plus and credit, cases) | `/account` | Done (all ten tabs and ten follow-up states compared side by side, 0.000–0.008%). |
 | `cart` (grouped by seller, shipping note per seller, volume pricing, coupon, store upsell, move to watchlist, three-step checkout with delivery choice, pay-later options and Northlane credit) | `/cart` | Done (seven cart and checkout states compared side by side, 0.000–0.003%). Checkout is simulated: nothing is charged. One deliberate difference: after an order the page behind the confirmation shows the emptied cart, where the prototype left the old cart visible |
 | `sell` (import your store) | `/sell` | Not started |
 | `hub` (seller dashboard: import, features, listing audit, fee calculator, ads, coupons, tickers, promotions, upsells, live, messages, payouts) | `/seller` | Not started |
 | `admin` (stores, listings, fees and plans, monetization, cases, creators, reports) | `/admin` | Not started |
-| `help`, `support-case`, support chat | `/help`, `/help/case` | Not started |
+| `help`, `support-case`, support chat (article search and topics, who-to-contact panel, Northlane support chat, four-step case form) | `/help`, `/help/case` | Done (0.000%; seven search, chat and case states compared side by side) |
 | `live` (live room, chat, live deals, recently live banner) | `/live` | Not started |
-| `bundles` | `/bundles` | Not started |
+| `bundles` | `/bundles` | Done (0.002%) |
 | `creators`, `picks` (creator program, storefronts) | `/creators`, `/picks` | Not started |
 
 Unported paths render a "not ported yet" notice.
@@ -35,7 +35,7 @@ Unported paths render a "not ported yet" notice.
 | Cart, coupons, credit, orders | Done (in memory) |
 | Offers, lists, alerts, Plus membership, cases, feedback | Done (in memory) |
 | Docked seller conversation (store-labelled, "sent to the store's inbox and email" note, quick questions) | Done; replies simulated, nothing is emailed yet |
-| Support chat | Panel built; opens from the help page when that is ported |
+| Support chat | Done; answers are scripted, as in the prototype |
 | Saved searches | Done: save, run, remove (in memory) |
 | Persistence across reloads | Data layer phase |
 
