@@ -1,0 +1,41 @@
+# Port status
+
+Done = passes `npm run visual` at 1440 px and 390 px. Everything runs on sample data until the data layer phase.
+
+## Pages
+
+| Prototype route | Path | Status |
+|---|---|---|
+| Shell: top bar, ticker, ship-to, header, search with suggestions, category menu, sidebar menu, footer | all | Done |
+| `home` | `/` | Done (0.002% / 0.001%) |
+| `search` (filters, sort, list and grid, deals, auctions, saved searches) | `/search` | Not started |
+| `item-N` (gallery, video, specs, identifiers, pay-later, shipping, bids, offers, reviews, Q&A, upsells, recently live) | `/item/N` | Not started |
+| `store-handle` (seller page, ticker, coupons, promotions, contact panel, feedback) | `/store/handle` | Not started |
+| `stores` | `/stores` | Not started |
+| `account` (bids, offers, watchlist, purchases, saved searches, messages, membership, credit) | `/account` | Not started |
+| `cart` (multi-store cart, coupons, pay-later, checkout) | `/cart` | Not started |
+| `sell` (import your store) | `/sell` | Not started |
+| `hub` (seller dashboard: import, features, listing audit, fee calculator, ads, coupons, tickers, promotions, upsells, live, messages, payouts) | `/seller` | Not started |
+| `admin` (stores, listings, fees and plans, monetization, cases, creators, reports) | `/admin` | Not started |
+| `help`, `support-case`, support chat | `/help`, `/help/case` | Not started |
+| `live` (live room, chat, live deals, recently live banner) | `/live` | Not started |
+| `bundles` | `/bundles` | Not started |
+| `creators`, `picks` (creator program, storefronts) | `/creators`, `/picks` | Not started |
+
+Unported paths render a "not ported yet" notice.
+
+## Shared behaviour
+
+| Behaviour | Status |
+|---|---|
+| Watch / unwatch, save seller, toasts | Done (in memory) |
+| Banner rotation, rails, countdowns, activity ticker | Done |
+| Ship-to country changes shipping text and prices | Select renders; not wired |
+| Cart, bids, offers, orders | With their pages |
+| Docked seller conversation, support chat | With store and help pages |
+| Persistence across reloads | Data layer phase |
+
+## Known gaps carried from the prototype
+- Restock alerts never fire. Authenticity is a badge only. Review publish-back to Shopify is a switch only. Creator links are display only. Prices are USD only.
+- Live selling plays a video file; no real stream.
+- No Shopify, payment or email connection.
