@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { P, usd, num, sp, st } from '@/lib/catalog';
+import { BUNDLES, P, usd, num, sp, st } from '@/lib/catalog';
 import { itemHref, storeHref } from '@/lib/routes';
 import { Img, Logo, sellerLine } from './Tile';
 import { Countdown } from './Countdown';
-import { SaveSellerButton, ToastButton } from './buttons';
+import { AddBundleButton, SaveSellerButton } from './buttons';
 
 export function StoreTile({ s }: { s: any }) {
   const l = P.filter((p: any) => p.s === s.id && !p.off);
@@ -36,7 +36,7 @@ export function BundleCard({ b }: { b: any }) {
       <div className="row sp"><b style={{ fontSize: 16 }}>{b.n}</b><span className="tag rd">Save {b.off}%</span></div>
       <div className="ps" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}>{l.map((p: any) => <Link className="ph" href={itemHref(p.id)} aria-label={p.t} key={p.id}><Img k={p.im[0]} /></Link>)}</div>
       <div className="sm subc">{l.map((p: any, i: number) => <span key={p.id}>{i ? <br /> : null}{p.t} <span className="mut">from {sp(p).n}</span></span>)}</div>
-      <div className="row sp"><span className="pr">{usd(now)} <s>{usd(full)}</s></span><ToastButton className="btn sml" message={`${b.n} added to cart`}>Add kit to cart</ToastButton></div>
+      <div className="row sp"><span className="pr">{usd(now)} <s>{usd(full)}</s></span><AddBundleButton index={BUNDLES.indexOf(b)} /></div>
     </div>
   );
 }

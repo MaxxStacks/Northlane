@@ -1,4 +1,5 @@
 'use client';
+import { BUNDLES, pr } from '@/lib/catalog';
 import { useStore } from './Store';
 import { Heart, ChevL, ChevR } from './icons';
 
@@ -19,4 +20,10 @@ export function RailArrows({ id }: { id: string }) {
 export function ToastButton({ className, message, children }: { className: string; message: string; children: React.ReactNode }) {
   const { toast } = useStore();
   return <button className={className} onClick={() => toast(message)}>{children}</button>;
+}
+
+/** Adds every item of a multi-store kit at the bundle price. */
+export function AddBundleButton({ index }: { index: number }) {
+  const { addOffer, toast } = useStore();
+  return <button className="btn sml" onClick={() => { const b = BUNDLES[index]; b.ids.forEach((id: number) => { const p = pr(id); addOffer(id, p.s, +(p.price * (1 - b.off / 100)).toFixed(2), `${b.n} bundle price`); }); toast(`${b.n} added to cart`); }}>Add kit to cart</button>;
 }

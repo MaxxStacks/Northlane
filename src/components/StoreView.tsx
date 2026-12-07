@@ -11,7 +11,7 @@ import { Dsr, FeedbackRows, LevelTag } from './ItemView';
 
 export function StoreView({ handle }: { handle: string }) {
   const s = S.find((x: any) => x.h === handle);
-  const { follow, toggleFollow, toast } = useStore(), { openChat } = useChat();
+  const { follow, toggleFollow, clip, promo } = useStore(), { openChat } = useChat();
   const [tab, setTab] = useState('shop'), [q, setQ] = useState(''), [sub, setSub] = useState(''), [sort, setSort] = useState('best');
   if (!s) return <div className="w sec"><div className="empty">Store not found. <Link className="a" href="/stores">See all stores</Link></div></div>;
   if (s.status === 'Suspended') return <div className="w sec"><div className="empty">{s.n} is not currently selling on Northlane. <Link className="a" href="/stores">See all stores</Link></div></div>;
@@ -44,7 +44,7 @@ export function StoreView({ handle }: { handle: string }) {
         <div className="row"><button className={`btn ${saved ? 'q' : ''}`} onClick={() => toggleFollow(s.id)}><Heart /> {saved ? 'Saved' : 'Save seller'}</button><button className="btn q" onClick={() => openChat(s.id)}>Contact seller</button></div></div>
         {tab === 'shop' && hero && !hero.off ? <Link className="shero" href={itemHref(hero.id)}><span className="ph"><Img k={hero.im[0]} /></span><span><span className="sm mut">Featured by {s.n}</span><br /><b style={{ fontSize: 22, letterSpacing: '-.02em' }}>{hero.t}</b><br /><span className="pr">{usd(cur(hero))}{hero.was ? <> <s>{usd(hero.was)}</s></> : null}</span><br /><span className="btn sml" style={{ marginTop: 10 }}>View listing</span></span></Link> : null}
         {tab === 'shop' && offers ? <div className="ofrs">
-          {s.coupons.map((cp: any) => <div className="ofr" key={cp.code}><span className="tag gr">Coupon</span><b>{cp.pct}% off with code {cp.code}</b><span className="sm subc">Applies to everything from {s.n}.</span><button className="btn sml s" onClick={() => toast(`Coupon ${cp.code} will apply at checkout`)}>Apply to cart</button></div>)}
+          {s.coupons.map((cp: any) => <div className="ofr" key={cp.code}><span className="tag gr">Coupon</span><b>{cp.pct}% off with code {cp.code}</b><span className="sm subc">Applies to everything from {s.n}.</span><button className="btn sml s" onClick={() => clip(cp.code)}>{promo && promo.code === cp.code ? 'Applied to your cart' : 'Apply to cart'}</button></div>)}
           {s.vol ? <div className="ofr"><span className="tag bl">Volume pricing</span><b>Buy 2, save 5%. Buy 3 or more, save 10%.</b><span className="sm subc">On the same item, applied automatically in your cart.</span></div> : null}
           {s.promos.map((x: any) => <div className="ofr" key={x.t}><span className="tag rd">Promotion</span><b>{x.t}</b><span className="sm subc">{x.d}</span></div>)}
           {show ? <div className="ofr"><span className="tag rd">Live now</span><b>{show.off}% off during the show</b><span className="sm subc">{show.title}</span><Link className="btn sml s" href="/live">Watch and buy</Link></div> : null}

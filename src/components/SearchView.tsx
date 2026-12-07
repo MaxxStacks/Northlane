@@ -21,7 +21,7 @@ function fromParams(sq: URLSearchParams, q: SearchQ): SearchQ | null {
   return searchActions.cat(cc, sq.get('sub') || '')(q);
 }
 export function SearchView() {
-  const sq = useSearchParams(), router = useRouter(), { dest, toast, addCart, saveSearch, search, setSearch } = useStore();
+  const sq = useSearchParams(), router = useRouter(), { dest, toast, addItem, saveSearch, search, setSearch } = useStore();
   const key = sq.toString(), applied = useRef('');
   const incoming = key && applied.current !== key ? fromParams(sq, search) : null, Q = incoming ?? search;
   // Commit a link's filters to shared state once, then drop the query string so later changes are not overridden.
@@ -50,7 +50,7 @@ export function SearchView() {
         <div className="sm mut" style={{ marginTop: 6 }}>Ships to {['US', 'CA'].filter(d => s.shipTo[d]).map(d => DN[d]).join(' and ')}</div><div className="sm mut" style={{ marginTop: 2 }}>{p.watchers} watching, {p.sold} sold</div>
         {p.im.length > 1 ? <div className="vs">{p.im.slice(0, 4).map((k: string) => <span className="ph" key={k}><Img k={k} /></span>)}</div> : null}</div>
       <div className="col" style={{ gap: 6 }}><PriceBlock p={p} /><div className="sm subc"><ShipText p={p} dest={dest} /></div><div className="sm subc">30-day returns</div>
-        {p.fmt === 'auc' ? <Link className="btn sml s" style={{ marginTop: 8, alignSelf: 'flex-start' }} href={itemHref(p.id)}>Bid now</Link> : <button className="btn sml s" style={{ marginTop: 8, alignSelf: 'flex-start' }} onClick={() => { addCart(1); toast('Added to your cart'); }}>Add to cart</button>}</div></article>); };
+        {p.fmt === 'auc' ? <Link className="btn sml s" style={{ marginTop: 8, alignSelf: 'flex-start' }} href={itemHref(p.id)}>Bid now</Link> : <button className="btn sml s" style={{ marginTop: 8, alignSelf: 'flex-start' }} onClick={() => { if (shipTo(p, dest) == null) { toast(`${s.n} does not ship to ${DN[dest]}`); return; } addItem(p.id, 1); toast('Added to cart'); }}>Add to cart</button>}</div></article>); };
 
   return (
     <div className="w"><div className="crumb"><Link href="/">Home</Link> / {Q.c !== '' ? <><a href={searchHref({ c: Q.c })} onClick={e => { e.preventDefault(); cat(Q.c); }}>{CAT[Q.c]}</a>{Q.sub ? ` / ${Q.sub}` : ''}</> : 'All categories'}</div>
