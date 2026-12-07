@@ -10,7 +10,13 @@ import path from 'node:path';
 const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:3000';
 const proto = 'file://' + path.resolve('reference/prototype/index.html');
 // [name, prototype hash, app path]. Add a row when a page is ported.
-const PAGES = [['home', '#home', '/']];
+const PAGES = [
+  ['home', '#home', '/'],
+  ['item-buy', '#item-2', '/item/2'],
+  ['item-auction', '#item-13', '/item/13'],
+  ['item-own-store', '#item-40', '/item/40'],
+  ['item-apparel', '#item-61', '/item/61'],
+];
 const WIDTHS = [1440, 390];
 // Time-driven nodes are hidden on both sides so they do not count as differences.
 const MASK = '#tick,[data-end],[data-bid],[data-bids],.cd{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';

@@ -9,7 +9,7 @@ Done = passes `npm run visual` at 1440 px and 390 px. Everything runs on sample 
 | Shell: top bar, ticker, ship-to, header, search with suggestions, category menu, sidebar menu, footer | all | Done |
 | `home` | `/` | Done (0.002% / 0.001%) |
 | `search` (filters, sort, list and grid, deals, auctions, saved searches) | `/search` | Not started |
-| `item-N` (gallery, video, specs, identifiers, pay-later, shipping, bids, offers, reviews, Q&A, upsells, recently live) | `/item/N` | Not started |
+| `item-N` (gallery, video, specs, identifiers, pay-later, shipping to US/CA, bids, reviews, Q&A, price history, upsell, coupon, live banner, seller fee panel, compare, other sellers) | `/item/N` | Done (0.005–0.007% on four listings). Simplified: bidding does not simulate rival bidders; cart only counts items. Waiting on other pages: make offer, write a review, contact seller, checkout |
 | `store-handle` (seller page, ticker, coupons, promotions, contact panel, feedback) | `/store/handle` | Not started |
 | `stores` | `/stores` | Not started |
 | `account` (bids, offers, watchlist, purchases, saved searches, messages, membership, credit) | `/account` | Not started |
@@ -30,8 +30,9 @@ Unported paths render a "not ported yet" notice.
 |---|---|
 | Watch / unwatch, save seller, toasts | Done (in memory) |
 | Banner rotation, rails, countdowns, activity ticker | Done |
-| Ship-to country changes shipping text and prices | Select renders; not wired |
-| Cart, bids, offers, orders | With their pages |
+| Ship-to country changes shipping text and prices | Wired on the product page; listing tiles still show US |
+| Bids | Done on the product page (in memory) |
+| Cart, offers, orders | With their pages |
 | Docked seller conversation, support chat | With store and help pages |
 | Persistence across reloads | Data layer phase |
 

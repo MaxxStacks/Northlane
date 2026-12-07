@@ -18,9 +18,9 @@ function Ticker() {
 }
 
 function HeaderInner() {
-  const { watch, cartCount, credit } = useStore();
+  const { watch, cartCount, credit, dest, setDest } = useStore();
   const router = useRouter(), path = usePathname(), sq = useSearchParams();
-  const [mega, setMega] = useState(false), [drawer, setDrawer] = useState(false), [q, setQ] = useState(''), [qc, setQc] = useState(''), [taOpen, setTaOpen] = useState(false), [dest, setDest] = useState('US');
+  const [mega, setMega] = useState(false), [drawer, setDrawer] = useState(false), [q, setQ] = useState(''), [qc, setQc] = useState(''), [taOpen, setTaOpen] = useState(false);
   const box = useRef<HTMLFormElement>(null);
   useEffect(() => { setMega(false); setDrawer(false); setTaOpen(false); }, [path, sq]);
   useEffect(() => {
@@ -43,7 +43,7 @@ function HeaderInner() {
       <div className="top"><div className="w">
         <span>Hi, Sample Buyer</span><Link href={searchHref({ deal: 1 })} className="hid">Daily deals</Link><Link href="/stores" className="hid">Stores</Link><Link href="/help" className="hid">Help</Link>
         <Ticker />
-        <label className="row nw" style={{ gap: 4 }} htmlFor="dest">Ship to<select id="dest" aria-label="Ship to country" value={dest} onChange={e => setDest(e.target.value)}><option value="US">United States</option><option value="CA">Canada</option></select></label>
+        <label className="row nw" style={{ gap: 4 }} htmlFor="dest">Ship to<select id="dest" aria-label="Ship to country" value={dest} onChange={e => setDest(e.target.value as 'US' | 'CA')}><option value="US">United States</option><option value="CA">Canada</option></select></label>
         <Link href={accountHref('plus')} className="hid">Credit <b id="c-cr">{usd(credit)}</b></Link><Link href={accountHref('watch')}>Watchlist<span className="cnt" id="c-w">{watch.size}</span></Link><Link href={accountHref('sum')}>My Northlane</Link><Link href="/cart">Cart<span className="cnt" id="c-c">{cartCount}</span></Link>
       </div></div>
       <div className="hdr">

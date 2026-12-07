@@ -166,4 +166,19 @@ let lvn=3,LVSEL=1,lvt=0;
 
 S.forEach((s,i)=>Object.assign(s,{tick:{on:i===0||i===6||i===2?1:0,msgs:i===0?['Free repairs for life on every pack','New this week: Trail Daypack in gray','Ships from Portland within 1 business day']:i===6?['Spring run layers land Friday','Free returns on every order','Join the Saturday run club livestream']:i===2?['Two-year warranty on every watch','Shipping included on all orders']:[]},promos:i===0?[{t:'Pack and bag pairing',d:'Add the Nylon Messenger Bag to any backpack and take 10% off the bag.'}]:i===6?[{t:'Layer up',d:'Buy any hoodie with a wind shell and both ship together at no extra cost.'}]:[],ups:{id:i===0?5:i===6?46:i===2?16:0,off:10}}));
 
-export {T0,CAT,SUB,S,P,M,BUNDLES,SHOWS,OTHER,DEAL_END,DN,usd,num,st,sp,pr,live,cur,inc,pct,off,rsum,fees,shipTo,sc,gtin,mpn,itemNo,serial,idx,ini,level,auth,affRate,watch,follow,viewed,orders,offers,cart};
+
+/* product page helpers, ported from the prototype */
+const dfmt=d=>new Date(Date.now()+d*864e5).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const RV=['Arrived two days early and matched the photos exactly.','Second order from this seller. Careful packaging and the quality held up.','Good value. The sizing note in the listing was accurate.','Asked a question before buying and the seller answered within the hour.','Solid build. Small scuff on the box, the product itself was perfect.','Exactly as described. Would buy from this seller again.','Fast dispatch and tracking updated the same day.','Better than the photos. Smooth transaction.'];
+const liveOf=p=>SHOWS.find(x=>x.on&&x.ids.includes(p.id));
+const flashOn=sh=>sh.flash&&sh.flash>Date.now();
+function feeRows(s,o){const pl=M.plans[s.plan],price=+o.price||0,rows=[['Northlane commission',`${pl.rate}% on the ${s.plan} plan`,price*pl.rate/100]];
+  if(o.promo)rows.push(['Promoted listing',`${M.ad}% of the sale, only when it sells`,price*M.ad/100]);
+  if(o.creator)rows.push(['Creator commission',`${s.aff.rate}% when a creator drives the sale`,price*s.aff.rate/100]);
+  rows.push(['Payment processing',`Estimate, ${o.proc}% + $0.30`,price*o.proc/100+.3]);
+  if(o.auth)rows.push(['Authenticity check','Per item',M.auth]);
+  if(+o.ship)rows.push(['Shipping you pay','Your cost to ship the order',+o.ship]);
+  if(+o.cost)rows.push(['Cost of the item','What it costs you',+o.cost]);
+  const out=rows.reduce((a,r)=>a+r[2],0);return {rows,out,net:price-out,price}}
+const pocket=p=>{const s=sp(p);return feeRows(s,{price:cur(p),promo:p.promo,creator:false,proc:2.9,auth:auth(p),ship:s.incl||cur(p)>=s.freeOver?s.dom:0,cost:0})};
+export {T0,CAT,SUB,S,P,M,BUNDLES,SHOWS,OTHER,DEAL_END,DN,usd,num,st,sp,pr,live,cur,inc,pct,off,rsum,fees,shipTo,sc,gtin,mpn,itemNo,serial,idx,ini,level,auth,affRate,watch,follow,viewed,orders,offers,cart,DIM,PAYN,alerts,lists,BID,dfmt,RV,liveOf,flashOn,feeRows,pocket};
