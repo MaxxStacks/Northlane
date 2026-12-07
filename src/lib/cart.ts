@@ -19,12 +19,12 @@ export function cartGroups(cart: CartItem[], promo: Promo, dest: Dest, plus = fa
     return { s, items, sub, ship, disc: vol + cp };
   });
 }
-export function cartTotals(cart: CartItem[], promo: Promo, dest: Dest, credit: number, ck: { ship?: string; useCredit?: boolean } = {}) {
-  const g = cartGroups(cart, promo, dest), sub = g.reduce((a, x) => a + x.sub, 0), disc = g.reduce((a, x) => a + x.disc, 0);
+export function cartTotals(cart: CartItem[], promo: Promo, dest: Dest, credit: number, ck: { ship?: string; useCredit?: boolean } = {}, plus = false) {
+  const g = cartGroups(cart, promo, dest, plus), sub = g.reduce((a, x) => a + x.sub, 0), disc = g.reduce((a, x) => a + x.disc, 0);
   const ship = g.reduce((a, x) => a + x.ship, 0) + (ck.ship === 'exp' ? g.length * 12 : 0), tax = (sub - disc) * .08, pre = sub - disc + ship + tax, used = ck.useCredit ? Math.min(credit, pre) : 0;
   return { g, sub, disc, ship, tax, used, total: pre - used };
 }
-export function shipNote(g: any, dest: Dest) {
+export function shipNote(g: any, dest: Dest, plus = false) {
   const s = g.s, home = sc(s) === dest;
-  return s.incl ? 'Shipping included by this seller' : g.ship ? (home ? `Approx. shipping ${usd(g.ship)}. Add ${usd(s.freeOver - g.sub)} from this seller and shipping is included.` : `Approx. shipping ${usd(g.ship)} to ${DN[dest]}. Duties may apply.`) : 'Shipping included from this seller';
+  return plus ? 'Shipping included with Plus' : s.incl ? 'Shipping included by this seller' : g.ship ? (home ? `Approx. shipping ${usd(g.ship)}. Add ${usd(s.freeOver - g.sub)} from this seller and shipping is included.` : `Approx. shipping ${usd(g.ship)} to ${DN[dest]}. Duties may apply.`) : 'Shipping included from this seller';
 }

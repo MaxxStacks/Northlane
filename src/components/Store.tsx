@@ -1,10 +1,10 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { watch as seedWatch, follow as seedFollow, saved as seedSaved, orders as seedOrders, st, pr, S, M } from '@/lib/catalog';
+import { watch as seedWatch, follow as seedFollow, saved as seedSaved, orders as seedOrders, alerts as seedAlerts, lists as seedLists, second as seedSecond, cases as seedCases, st, pr, S, M } from '@/lib/catalog';
+import { Q0, type SearchQ } from '@/lib/search';
+export { Q0, type SearchQ };
 import { cartTotals, type CartItem, type Promo } from '@/lib/cart';
 
-export type SearchQ = { q: string; c: '' | number; sub: string; min: string; max: string; tab: string; cond: Set<string>; free: boolean; deal: boolean; shipok: boolean; stores: Set<number>; sort: string; view: string };
-export const Q0 = (): SearchQ => ({ q: '', c: '', sub: '', min: '', max: '', tab: 'all', cond: new Set(), free: false, deal: false, shipok: false, stores: new Set(), sort: 'best', view: 'list' });
 /** The prototype's navigation actions, as pure state changes. */
 export const searchActions = {
   cat: (c: '' | number, sub = '') => (q: SearchQ): SearchQ => ({ ...Q0(), sort: q.sort, view: q.view, c, sub }),
@@ -20,6 +20,15 @@ type Ctx = {
   removeItem(k: string): void; changeQty(k: string, d: number): void; clip(code: string): boolean;
   placeOrder(ck: { ship: string; useCredit?: boolean }): { n: string; no: string; amt: number }[];
   showModal(node: ReactNode | null): void;
+  offers: { id: number; amt: number; st: string }[]; addOfferRecord(o: { id: number; amt: number; st: string }): void; acceptCounter(id: number): void;
+  alerts: Set<number>; toggleAlert(id: number): void;
+  lists: Record<string, number[]>; toggleInList(id: number, name: string): void; createList(name: string, id: number): void; deleteList(name: string): void;
+  plus: boolean; togglePlus(): void;
+  second: { id: number; amt: number }[]; acceptSecond(i: number): void;
+  cases: any[]; updateCases(f: (c: any[]) => any[]): void;
+  removeSaved(i: number): void; markFeedback(i: number): void;
+  /** Re-render after sample catalogue data was changed in place (reviews, questions). */
+  bump(): void;
   /** Search filters are shared so the header, nav and results page act on one state, as in the prototype. */
   search: SearchQ; setSearch(f: (q: SearchQ) => SearchQ): void; saved: { q: string; c: '' | number }[]; saveSearch(q: string, c: '' | number): void;
   toggleWatch(id: number): void; toggleFollow(id: number): void; toast(msg: string): void;
@@ -57,23 +66,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((m: string) => { setMsg(m); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(''), 2800); }, []);
   const toggleWatch = useCallback((id: number) => setWatch(prev => { const n = new Set(prev); const had = n.has(id); had ? n.delete(id) : n.add(id); toast(had ? 'Removed from your watchlist' : 'Added to your watchlist'); return n; }), [toast]);
   const toggleFollow = useCallback((id: number) => setFollow(prev => { const n = new Set(prev); const had = n.has(id); had ? n.delete(id) : n.add(id); toast(had ? `${st(id).n} removed from your sellers` : `${st(id).n} saved to your sellers`); return n; }), [toast]);
+  const [offers, setOffers] = useState<{ id: number; amt: number; st: string }[]>([]);
+  const addOfferRecord = useCallback((o: { id: number; amt: number; st: string }) => setOffers(l => [o, ...l]), []);
+  const acceptCounter = useCallback((id: number) => setOffers(l => { const i = l.findIndex(o => o.id === id && o.st.startsWith('Counter')); return i < 0 ? l : l.map((o, k) => (k === i ? { ...o, st: 'Accepted' } : o)); }), []);
+  const [alerts, setAlerts] = useState(() => new Set<number>(seedAlerts));
+  const [lists, setLists] = useState<Record<string, number[]>>(() => JSON.parse(JSON.stringify(seedLists)));
+  const [plus, setPlus] = useState(false);
+  const [second, setSecond] = useState<{ id: number; amt: number }[]>(() => [...seedSecond]);
+  const [cases, setCases] = useState<any[]>(() => JSON.parse(JSON.stringify(seedCases)));
+  const updateCases = useCallback((f: (c: any[]) => any[]) => setCases(f), []);
+  const [, setVer] = useState(0); const bump = useCallback(() => setVer(v => v + 1), []);
+  const removeSaved = useCallback((i: number) => setSaved(l => l.filter((_, k) => k !== i)), []);
+  const markFeedback = useCallback((i: number) => setOrders(l => l.map((o, k) => (k === i ? { ...o, fb: true } : o))), []);
   const clip = useCallback((code: string) => {
     const s = S.find((x: any) => x.coupons.some((c: any) => c.code === code)); if (!s) { toast('That code is not valid'); return false; }
     const c = s.coupons.find((c: any) => c.code === code); setPromo({ code, sid: s.id, pct: c.pct }); toast(`Coupon ${code} applied: ${c.pct}% off at ${s.n}`); return true;
   }, [toast]);
+  const toggleAlert = (id: number) => { const on = alerts.has(id); setAlerts(a => { const n = new Set(a); on ? n.delete(id) : n.add(id); return n; }); toast(on ? 'Alert turned off' : 'Alert set. We will tell you if the price drops or it comes back in stock'); };
+  const toggleInList = (id: number, name: string) => { const had = (lists[name] || []).includes(id); setLists(l => ({ ...l, [name]: had ? l[name]!.filter(i => i !== id) : [...(l[name] || []), id] })); toast(had ? `Removed from ${name}` : `Added to ${name}`); };
+  const createList = (name: string, id: number) => { setLists(l => ({ ...l, [name]: (l[name] || []).includes(id) ? l[name]! : [...(l[name] || []), id] })); toast(`Added to ${name}`); };
+  const deleteList = (name: string) => setLists(l => { const n = { ...l }; delete n[name]; return n; });
+  const togglePlus = () => { toast(plus ? 'Plus membership cancelled' : 'You joined Northlane Plus. Shipping is now free from every store'); setPlus(!plus); };
+  const acceptSecond = (i: number) => { const o = second[i]; if (!o) return; addOffer(o.id, pr(o.id).s, o.amt, 'second-chance offer'); setSecond(l => l.filter((_, k) => k !== i)); toast('Second-chance offer accepted. Added to cart'); };
   /** Simulated order placement, as in the prototype: nothing is charged. */
   const placeOrder = (ck: { ship: string; useCredit?: boolean }) => {
-    const t = cartTotals(cart, promo, dest, credit, ck), d = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), fresh: any[] = [];
+    const t = cartTotals(cart, promo, dest, credit, ck, plus), d = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), fresh: any[] = [];
     const done = t.g.map((g, i) => {
       const no = 'NL-' + (48210 + orders.length * 13 + i), amt = g.sub + g.ship + (ck.ship === 'exp' ? 12 : 0) + g.sub * .08;
       g.items.forEach(c => { fresh.unshift({ no, date: d, id: c.id, qty: c.qty, total: c.price * c.qty, status: 'Paid', fb: false }); c.p.stock = Math.max(0, c.p.stock - c.qty); c.p.sold += c.qty; });
       return { n: g.s.n as string, no, amt };
     });
-    setOrders(o => [...fresh, ...o]); setCredit(c => +(c - (t.used || 0) + (t.sub - t.disc) * M.cash / 100).toFixed(2)); setPromo(null); setCart([]);
+    setOrders(o => [...fresh, ...o]); setCredit(c => +(c - (t.used || 0) + (t.sub - t.disc) * (plus ? 5 : M.cash) / 100).toFixed(2)); setPromo(null); setCart([]);
     return done;
   };
   useEffect(() => { if (!modal) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') showModal(null); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [modal]);
-  const value = useMemo(() => ({ watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast }), // eslint-disable-next-line react-hooks/exhaustive-deps
-  [watch, follow, cart, promo, orders, credit, dest, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast]);
+  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
   return <C.Provider value={value}>{children}<div id="modal" className="modal" hidden={!modal}>{modal ? <div className="dlg" role="dialog" aria-modal="true">{modal}</div> : null}</div><div className="toast" role="status" hidden={!msg}>{msg}</div></C.Provider>;
 }

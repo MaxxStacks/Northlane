@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CAT, P, M, OTHER, DN, DIM, PAYN, BID, RV, alerts as seedAlerts, lists as seedLists, usd, num, st, sp, pr, live, cur, inc, pct, off, rsum, shipTo, sc, gtin, mpn, itemNo, serial, level, auth, dfmt, liveOf, flashOn, pocket } from '@/lib/catalog';
+import { CAT, P, M, OTHER, DN, DIM, PAYN, BID, RV, usd, num, st, sp, pr, live, cur, inc, pct, off, rsum, shipTo, sc, gtin, mpn, itemNo, serial, level, auth, dfmt, liveOf, flashOn, pocket } from '@/lib/catalog';
 import { itemHref, searchHref, storeHref } from '@/lib/routes';
 import { useStore } from './Store';
 import { useChat } from './Chat';
@@ -10,6 +10,7 @@ import { Countdown } from './Countdown';
 import { Heart } from './icons';
 import { Img, Logo, Rail, SectionHead, ShipText } from './Tile';
 import { RailArrows } from './buttons';
+import { OfferDialog, ReviewDialog } from './dialogs';
 
 const abs = (u: string) => (/^(\/|blob:|data:|https?:)/.test(u) ? u : '/' + u);
 export const Stars = ({ v }: { v: number }) => { const n = Math.round(v); return <span className="stars" aria-label={`${(+v).toFixed(1)} out of 5`}>{'★'.repeat(n)}<i>{'★'.repeat(5 - n)}</i></span>; };
@@ -35,12 +36,12 @@ function PriceChart({ p }: { p: any }) {
 
 export function ItemView({ id }: { id: number }) {
   const p = pr(id);
-  const { watch, follow, toggleWatch, toggleFollow, toast, addItem, addOffer, clip, promo, dest, setDest } = useStore(), router = useRouter();
+  const { watch, follow, toggleWatch, toggleFollow, toast, addItem, addOffer, clip, promo, dest, setDest, alerts: alertsOn, toggleAlert, lists, toggleInList, createList, plus, showModal } = useStore(), router = useRouter();
   const { openChat } = useChat();
   const [im, setIm] = useState<number | 'v' | 'c'>(0), [qty, setQty] = useState(1), [size, setSize] = useState(p?.sizes ? 'M' : ''), [tab, setTab] = useState('about');
   const [auc, setAuc] = useState(() => p ? { bid: p.bid, bids: p.bids, you: p.you, mine: p.mine, max: p.max, hist: p.hist } : null);
   const [bidErr, setBidErr] = useState(''), [bidIn, setBidIn] = useState('');
-  const [alertsOn, setAlerts] = useState(() => new Set<number>(seedAlerts)), [lists, setLists] = useState<Record<string, number[]>>(() => JSON.parse(JSON.stringify(seedLists))), [newList, setNewList] = useState('');
+  const [newList, setNewList] = useState('');
   const [qa, setQa] = useState<any[]>(() => p ? [...p.qa] : []), [ask, setAsk] = useState(''), [help, setHelp] = useState<Record<number, number>>({});
   if (!p || p.off) return <div className="w sec"><div className="empty">This listing is no longer available. <Link className="a" href="/search">Browse all listings</Link></div></div>;
   const s = sp(p), w = watch.has(p.id), isAuc = p.fmt === 'auc', ended = isAuc && Date.now() > p.end, A = auc!;
@@ -71,7 +72,7 @@ export function ItemView({ id }: { id: number }) {
     {p.vari ? <div><div className="sm mut" style={{ marginBottom: 6 }}>Colour</div><div className="sw">{p.im.map((k: string, i: number) => <button className={im === i ? 'on' : ''} onClick={() => setIm(i)} aria-label={`Colour ${i + 1}`} key={k}><span className="ph"><Img k={k} /></span></button>)}</div></div> : null}
     {p.sizes ? <div><div className="sm mut" style={{ marginBottom: 6 }}>Size</div><div className="sz">{p.sizes.map((z: string) => <button className={size === z ? 'on' : ''} onClick={() => setSize(z)} key={z}>{z}</button>)}</div></div> : null}
     <div className="row"><span className="mut sm">Quantity</span><span className="qty"><button onClick={() => setQty(q => Math.max(1, q - 1))} aria-label="Decrease quantity">−</button><span>{qty}</span><button onClick={() => setQty(q => Math.min(p.stock, q + 1))} aria-label="Increase quantity">+</button></span><span className={`sm ${p.stock < 6 ? 'red b' : 'mut'}`}>{p.stock < 6 ? `Only ${p.stock} left` : `${p.stock} available`}, {p.sold} sold</span></div>
-    <div className="col" style={{ gap: 10 }}><button className="btn lg full" onClick={buyNow}>Buy it now</button><button className="btn lg s full" onClick={addThis}>Add to cart</button>{off(p) ? <button className="btn lg s full" onClick={() => toast('Offers are not ported yet')}>Make offer</button> : null}</div>
+    <div className="col" style={{ gap: 10 }}><button className="btn lg full" onClick={buyNow}>Buy it now</button><button className="btn lg s full" onClick={addThis}>Add to cart</button>{off(p) ? <button className="btn lg s full" onClick={() => showModal(<OfferDialog id={p.id} />)}>Make offer</button> : null}</div>
   </>;
 
   // seller-only fee panel, shown on the sample seller's own listings (store 1), as in the prototype
@@ -86,7 +87,7 @@ export function ItemView({ id }: { id: number }) {
       <p style={{ maxWidth: '70ch', marginTop: 20, fontSize: 15, lineHeight: 1.6 }}>{p.t} from {s.n}. {s.tag} Price, photos and stock on this listing come straight from the seller's own store, so what you see here matches what they have on the shelf.</p></>,
     rev: <div className="two" style={{ gridTemplateColumns: '260px minmax(0,1fr)', gap: 40 }}><div><div className="row nw" style={{ gap: 12 }}><b style={{ fontSize: 40, letterSpacing: '-.03em', lineHeight: 1 }}>{rs.t ? rs.avg.toFixed(1) : '0.0'}</b><span><Stars v={rs.avg} /><br /><span className="sm mut">{num(rs.t)} {rs.t === 1 ? 'review' : 'reviews'}</span></span></div>
       <div className="dsr" style={{ marginTop: 14 }}>{p.dist.map((c: number, k: number) => <Fragment key={k}><span>{5 - k} star</span><span className="bar"><i style={{ width: `${rs.t ? c / rs.t * 100 : 0}%` }} /></span><span className="mut">{rs.t ? Math.round(c / rs.t * 100) : 0}%</span></Fragment>)}</div>
-      <button className="btn s full" style={{ marginTop: 18 }} onClick={() => toast('Writing a review is not ported yet')}>Write a review</button><p className="sm mut" style={{ marginTop: 8 }}>Add a photo or a video to help other buyers.</p></div>
+      <button className="btn s full" style={{ marginTop: 18 }} onClick={() => showModal(<ReviewDialog id={p.id} onPosted={() => setTab('rev')} />)}>Write a review</button><p className="sm mut" style={{ marginTop: 8 }}>Add a photo or a video to help other buyers.</p></div>
       <div>{p.revs.length ? p.revs.map((v: any, i: number) => <div className="fb" key={i}><div className="row sp"><span><Stars v={v.stars} /> <b style={{ marginLeft: 6 }}>{v.title}</b></span><span className="sm mut">{v.when}</span></div><p style={{ margin: '4px 0', maxWidth: '72ch' }}>{v.txt}</p>
         {v.media ? (v.video ? <video src={abs(v.media)} controls playsInline style={{ width: 260, maxWidth: '100%', borderRadius: 10, display: 'block', margin: '8px 0', background: '#000' }} /> : <img src={abs(v.media)} alt={`Photo from ${v.who}`} style={{ width: 130, height: 130, objectFit: 'cover', borderRadius: 10, display: 'block', margin: '8px 0' }} />) : null}
         <div className="sm mut">{v.who}{v.ver ? <>, <span className="ok b">verified purchase</span></> : null}<button className="a sm" style={{ marginLeft: 12 }} onClick={() => setHelp(h => ({ ...h, [i]: (h[i] ?? v.h ?? 0) + 1 }))}>Helpful ({help[i] ?? v.h ?? 0})</button></div></div>) : <div className="empty">No reviews yet. Be the first to review this item.</div>}</div></div>,
@@ -118,13 +119,13 @@ export function ItemView({ id }: { id: number }) {
             <table className="dt" style={{ marginTop: 8 }}><tbody>{f.rows.map((r: any) => <tr key={r[0]}><td>{r[0]}<br /><span className="sm mut">{r[1]}</span></td><td className="r">−{usd(r[2])}</td></tr>)}<tr><td className="b">You pocket</td><td className="r b">{usd(f.net)}</td></tr></tbody></table><div className="row sp" style={{ marginTop: 8 }}><span className="sm mut">Only you see this panel on your own listings.</span><Link className="btn sml s" href="/seller">Open the calculator</Link></div></details> : null}
           {ups ? <div className="ups"><Link className="ph" href={itemHref(ups.id)}><Img k={ups.im[0]} /></Link><div style={{ minWidth: 0 }}><span className="sm mut">{s.n} suggests adding</span><br /><Link className="b u" href={itemHref(ups.id)}>{ups.t}</Link><br /><b>{usd(+(ups.price * (1 - s.ups.off / 100)).toFixed(2))}</b> <s>{usd(ups.price)}</s> <span className="sm red b">{s.ups.off}% off with this item</span></div><button className="btn sml s" onClick={() => { if (noShip(ups)) return; addItem(p.id, qty, mine()); addOffer(ups.id, s.id, +(ups.price * (1 - s.ups.off / 100)).toFixed(2), `${s.ups.off}% off add-on`); toast('Both added to cart'); }}>Add both</button></div> : null}
           {show ? <Link className="cpn" style={{ borderColor: 'var(--red)', background: '#fdf3f2' }} href="/live"><span><span className="tag rd">Live</span> <b>{show.off + (flashOn(show) ? 5 : 0)}% off</b> right now in {st(show.sid).n}'s live show</span><span className="a">Watch and buy</span></Link> : null}
-          <div className="row" style={{ gap: 8 }}><button className="btn sml q" onClick={() => { setAlerts(a => { const n = new Set(a); n.has(p.id) ? n.delete(p.id) : n.add(p.id); return n; }); toast(alertsOn.has(p.id) ? 'Alert removed' : 'We will tell you about a price drop or restock'); }}>{alertsOn.has(p.id) ? 'Alert on: price drop and restock' : 'Alert me on price drop'}</button>
-            <details className="pop"><summary className="btn sml q">Add to list</summary><div className="pop-m">{Object.keys(lists).map(n => <button key={n} onClick={() => { setLists(l => ({ ...l, [n]: l[n]!.includes(p.id) ? l[n]!.filter(i => i !== p.id) : [...l[n]!, p.id] })); }}>{lists[n]!.includes(p.id) ? '✓ ' : ''}{n}</button>)}<form className="row nw" style={{ padding: 6 }} onSubmit={e => { e.preventDefault(); if (!newList.trim()) return; setLists(l => ({ ...l, [newList.trim()]: [p.id] })); setNewList(''); }}><input id="nl-n" placeholder="New list" required aria-label="New list name" value={newList} onChange={e => setNewList(e.target.value)} style={{ height: 34, flex: 1, minWidth: 0 }} /><button className="btn sml" type="submit">Create</button></form></div></details>
+          <div className="row" style={{ gap: 8 }}><button className="btn sml q" onClick={() => toggleAlert(p.id)}>{alertsOn.has(p.id) ? 'Alert on: price drop and restock' : 'Alert me on price drop'}</button>
+            <details className="pop"><summary className="btn sml q">Add to list</summary><div className="pop-m">{Object.keys(lists).map(n => <button key={n} onClick={() => toggleInList(p.id, n)}>{lists[n]!.includes(p.id) ? '✓ ' : ''}{n}</button>)}<form className="row nw" style={{ padding: 6 }} onSubmit={e => { e.preventDefault(); if (!newList.trim()) return; createList(newList.trim(), p.id); setNewList(''); }}><input id="nl-n" placeholder="New list" required aria-label="New list name" value={newList} onChange={e => setNewList(e.target.value)} style={{ height: 34, flex: 1, minWidth: 0 }} /><button className="btn sml" type="submit">Create</button></form></div></details>
           </div>
           {cp && p.fmt === 'buy' ? <div className="cpn"><span>Coupon: <b>{cp.pct}% off</b> at {s.n} with code <b>{cp.code}</b></span><button className="a" onClick={() => clip(cp.code)}>{promo && promo.code === cp.code ? 'Applied' : 'Apply to cart'}</button></div> : null}
           {s.vol && p.fmt === 'buy' ? <div className="sm subc"><b>Volume pricing:</b> buy 2 and save 5%, buy 3 or more and save 10%.</div> : null}
           {auth(p) ? <div className="row nw sm"><span className="tag bl">Authenticity check</span><span className="subc">Inspected by Northlane before it ships to you, at no extra cost.</span></div> : null}
-          <div className="sm subc">Earn <b>{usd(price * .02)}</b> in Northlane credit on this item.</div>
+          <div className="sm subc">Earn <b>{usd(price * (plus ? .05 : .02))}</b> in Northlane credit on this item{plus ? ' with Plus' : ''}.</div>
           <dl style={{ marginTop: 4 }}>
             <div className="ir"><dt>Shipping</dt><dd>{x == null ? <b className="red">Does not ship to {DN[dest]}</b> : x ? <><b>Approx. {usd(x)}</b> to {DN[dest]}</> : <><b>Shipping included</b> to {DN[dest]}</>}, from {s.loc}. <button className="a" onClick={() => setDest(ot)}>Ship to {DN[ot]} instead</button></dd></div>
             <div className="ir"><dt>Ships to</dt><dd>{['US', 'CA'].map((d, i) => { const v = shipTo(p, d); return <Fragment key={d}>{i ? <br /> : null}{DN[d]}: {v == null ? <span className="mut">not available</span> : v ? 'approx. ' + usd(v) : 'shipping included'}</Fragment>; })}{!home && x != null ? <><br /><span className="mut">Import duties and taxes may apply at delivery.</span></> : null}</dd></div>

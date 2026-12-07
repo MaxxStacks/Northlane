@@ -2,14 +2,13 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CAT, SUB, S, DN, live, idx, cur, off, pct, num, sp, shipTo, rsum } from '@/lib/catalog';
+import { CAT, SUB, S, DN, off, pct, num, sp, shipTo, rsum } from '@/lib/catalog';
 import { itemHref, searchHref, storeHref } from '@/lib/routes';
+import { filterListings } from '@/lib/search';
 import { Q0, searchActions, useStore, type SearchQ } from './Store';
 import { Heart } from './icons';
 import { Grid, Img, PriceBlock, ShipText } from './Tile';
 import { WatchButton } from './buttons';
-
-const SORT: Record<string, (a: any, b: any) => number> = { best: (a, b) => (b.promo ? 1 : 0) - (a.promo ? 1 : 0) || b.sold - a.sold, low: (a, b) => cur(a) + a.ship - cur(b) - b.ship, high: (a, b) => cur(b) - cur(a), ending: (a, b) => (a.end || 9e15) - (b.end || 9e15), newest: (a, b) => b.id - a.id, watch: (a, b) => b.watchers - a.watchers };
 
 /** Turns a /search?… link into the same state change the prototype made for that link. */
 function fromParams(sq: URLSearchParams, q: SearchQ): SearchQ | null {
@@ -28,15 +27,7 @@ export function SearchView() {
   useEffect(() => { if (incoming) { applied.current = key; setSearch(() => incoming); router.replace('/search', { scroll: false }); } else if (!key) applied.current = ''; });
   const setQ = (f: (q: SearchQ) => SearchQ) => setSearch(f);
   const set = (p: Partial<SearchQ>) => setQ(q => ({ ...q, ...p }));
-  const flt = (skipCat?: boolean, skipTab?: boolean) => {
-    let r: any[] = live(); const q = Q.q.trim().toLowerCase();
-    if (q) q.split(/\s+/).forEach(w => { r = r.filter(p => idx(p).includes(w)); });
-    if (!skipCat) { if (Q.c !== '') r = r.filter(p => p.c === +Q.c); if (Q.sub) r = r.filter(p => p.sub === Q.sub); }
-    if (!skipTab) { if (Q.tab === 'auc') r = r.filter(p => p.fmt === 'auc'); if (Q.tab === 'buy') r = r.filter(p => p.fmt === 'buy'); if (Q.tab === 'offer') r = r.filter(p => off(p)); }
-    if (Q.min !== '') r = r.filter(p => cur(p) >= +Q.min); if (Q.max !== '') r = r.filter(p => cur(p) <= +Q.max);
-    if (Q.cond.size) r = r.filter(p => Q.cond.has(p.cond)); if (Q.shipok) r = r.filter(p => shipTo(p, dest) != null); if (Q.free) r = r.filter(p => shipTo(p, dest) === 0); if (Q.deal) r = r.filter(p => p.was); if (Q.stores.size) r = r.filter(p => Q.stores.has(p.s));
-    return r.sort(SORT[Q.sort]);
-  };
+  const flt = (skipCat?: boolean, skipTab?: boolean) => filterListings(Q, dest, skipCat, skipTab);
   const b = flt(true), r = flt(), all = flt(false, true);
   const n = (k: string) => all.filter(p => (k === 'auc' ? p.fmt === 'auc' : k === 'buy' ? p.fmt === 'buy' : k === 'offer' ? off(p) : true)).length;
   const where = Q.sub ? `${CAT[Q.c as number]}, ${Q.sub}` : Q.c !== '' ? CAT[Q.c] : '';

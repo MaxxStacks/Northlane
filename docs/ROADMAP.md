@@ -9,10 +9,10 @@ Done = passes `npm run visual` at 1440 px and 390 px. Everything runs on sample 
 | Shell: top bar, ticker, ship-to, header, search with suggestions, category menu, sidebar menu, footer | all | Done |
 | `home` | `/` | Done (0.002% / 0.001%) |
 | `search` (category and subcategory, price, condition, ships-to, shipping included, deals and seller filters; auction / buy now / offers tabs; six sorts; list and gallery; sponsored label; save search) | `/search` | Done (0.013%; eleven filter, nav and menu states also compared side by side) |
-| `item-N` (gallery, video, specs, identifiers, pay-later, shipping to US/CA, bids, reviews, Q&A, price history, upsell, coupon, live banner, seller fee panel, compare, other sellers) | `/item/N` | Done (0.005–0.007% on four listings). Simplified: bidding does not simulate rival bidders. Waiting on other pages: make offer, write a review |
+| `item-N` (gallery, video, specs, identifiers, pay-later, shipping to US/CA, bids, reviews, Q&A, price history, upsell, coupon, live banner, seller fee panel, compare, other sellers) | `/item/N` | Done (0.005–0.007% on four listings). Make offer (accept / counter / decline) and write a review with photo or video are done. Simplified: bidding does not simulate rival bidders |
 | `store-handle` (seller page: announcement bar, ticker, banner, featured listing, coupons, promotions, volume pricing, live offer, shop / sale / about / feedback tabs, store search and sort) | `/store/handle` | Done (0.001–0.006% on three stores; tabs and search also compared) |
 | `stores` | `/stores` | Done (0.002–0.003%) |
-| `account` (bids, offers, watchlist, purchases, saved searches, messages, membership, credit) | `/account` | Not started |
+| `account` (summary, bids and offers, second-chance offers, watchlist, purchases with feedback, saved searches, saved sellers, messages, lists and alerts, Plus and credit, cases) | `/account` | Done (all ten tabs and ten follow-up states compared side by side, 0.000–0.008%). "Get help" on an order links to the case form, not ported yet |
 | `cart` (grouped by seller, shipping note per seller, volume pricing, coupon, store upsell, move to watchlist, three-step checkout with delivery choice, pay-later options and Northlane credit) | `/cart` | Done (seven cart and checkout states compared side by side, 0.000–0.003%). Checkout is simulated: nothing is charged. One deliberate difference: after an order the page behind the confirmation shows the emptied cart, where the prototype left the old cart visible |
 | `sell` (import your store) | `/sell` | Not started |
 | `hub` (seller dashboard: import, features, listing audit, fee calculator, ads, coupons, tickers, promotions, upsells, live, messages, payouts) | `/seller` | Not started |
@@ -33,10 +33,10 @@ Unported paths render a "not ported yet" notice.
 | Ship-to country changes shipping text and prices | Wired on the product page and search; listing tiles in rails still show US |
 | Bids | Done on the product page (in memory) |
 | Cart, coupons, credit, orders | Done (in memory) |
-| Offers | With the account page |
+| Offers, lists, alerts, Plus membership, cases, feedback | Done (in memory) |
 | Docked seller conversation (store-labelled, "sent to the store's inbox and email" note, quick questions) | Done; replies simulated, nothing is emailed yet |
 | Support chat | Panel built; opens from the help page when that is ported |
-| Saved searches | Saved in memory; listed when the account page is ported |
+| Saved searches | Done: save, run, remove (in memory) |
 | Persistence across reloads | Data layer phase |
 
 ## Known gaps carried from the prototype

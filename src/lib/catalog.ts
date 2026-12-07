@@ -57,3 +57,6 @@ export const feeRows: any = c.feeRows;
 export const pocket: any = c.pocket;
 export const TH: any = c.TH;
 export const saved: any = c.saved;
+export const cases: any = c.cases;
+export const second: any = c.second;
+export const notes: any = c.notes;

@@ -14,10 +14,10 @@ const Summary = ({ t, count }: { t: ReturnType<typeof cartTotals>; count?: numbe
 
 /** Three-step checkout in a dialog. Simulated, as in the prototype: nothing is charged and no card details are collected. */
 function Checkout() {
-  const { cart, promo, dest, credit, placeOrder, showModal } = useStore(), router = useRouter();
+  const { cart, promo, dest, credit, plus, placeOrder, showModal } = useStore(), router = useRouter();
   const [step, setStep] = useState(0), [ship, setShip] = useState('std'), [pay, setPay] = useState('shop'), [useCredit, setUseCredit] = useState(false), [done, setDone] = useState<{ n: string; no: string; amt: number }[]>([]);
   if (step === 3) return <><span className="tag gr">Order placed</span><h2 style={{ marginTop: 10 }}>Thanks. Your order is confirmed.</h2><p className="mut">Prototype checkout. Nothing was charged.</p><div className="col" style={{ margin: '16px 0' }}>{done.map(o => <div className="box row sp" style={{ padding: '14px 16px' }} key={o.no}><span><b>{o.n}</b><br /><span className="sm mut">Order {o.no}</span></span><b>{usd(o.amt)}</b></div>)}</div><button className="btn full" onClick={() => { showModal(null); router.push(accountHref('buys')); }}>Track in My Northlane</button></>;
-  const t = cartTotals(cart, promo, dest, credit, { ship, useCredit });
+  const t = cartTotals(cart, promo, dest, credit, { ship, useCredit }, plus);
   const body = [
     <div className="col" key="a"><label className="fld" htmlFor="ck-n">Full name<input id="ck-n" defaultValue="Sample Buyer" /></label><label className="fld" htmlFor="ck-a">Address<input id="ck-a" defaultValue="100 Sample Street" /></label><div className="row nw"><label className="fld" htmlFor="ck-c" style={{ flex: 1 }}>City<input id="ck-c" defaultValue="Chicago, IL" /></label><label className="fld" htmlFor="ck-z" style={{ flex: 1 }}>ZIP<input id="ck-z" defaultValue="60601" /></label></div></div>,
     <div className="col" key="b">{[['std', `Standard, arrives ${dfmt(3)} to ${dfmt(6)}`, 'Seller rates'], ['exp', `Express, arrives ${dfmt(1)} to ${dfmt(2)}`, '+ $12.00 per seller']].map(o => <label className="box row nw" style={{ padding: '14px 16px' }} key={o[0]}><input type="radio" name="ship" value={o[0]} checked={ship === o[0]} onChange={() => setShip(o[0]!)} /><span style={{ flex: 1 }}><b>{o[1]}</b></span><span className="mut sm">{o[2]}</span></label>)}</div>,
@@ -30,10 +30,10 @@ function Checkout() {
 }
 
 export function CartView() {
-  const { cart, promo, dest, credit, cartCount, removeItem, changeQty, addOffer, toggleWatch, watch, clip, toast, showModal } = useStore();
+  const { cart, promo, dest, credit, plus, cartCount, removeItem, changeQty, addOffer, toggleWatch, watch, clip, toast, showModal } = useStore();
   const [code, setCode] = useState('');
   if (!cart.length) return <div className="w"><h1 style={{ fontSize: 26, padding: '26px 0 16px' }}>Shopping cart</h1><div className="empty">Your cart is empty. <Link className="a" href="/search">Browse listings</Link></div></div>;
-  const t = cartTotals(cart, promo, dest, credit);
+  const t = cartTotals(cart, promo, dest, credit, {}, plus);
   const upsell = (g: any) => {
     const s = g.s, u = s.ups.id ? pr(s.ups.id) : null; if (!u || u.off || u.fmt !== 'buy' || g.items.some((c: any) => c.id === u.id) || shipTo(u, dest) == null) return null;
     const up = +(u.price * (1 - s.ups.off / 100)).toFixed(2);
@@ -41,7 +41,7 @@ export function CartView() {
   };
   return (
     <div className="w"><h1 style={{ fontSize: 26, padding: '26px 0 18px' }}>Shopping cart <span className="mut" style={{ fontWeight: 400, fontSize: 15, letterSpacing: 0 }}>{cartCount} items from {t.g.length} {t.g.length === 1 ? 'seller' : 'sellers'}</span></h1>
-      <div className="cg"><div>{t.g.map(g => <div className="cgp" key={g.s.id}><div className="cgp-h"><Link className="row nw" href={storeHref(g.s.h)}><Logo s={g.s} c="sm2" /><b className="u">{g.s.n}</b><span className="sm mut">{g.s.fb ? g.s.pos + '% positive' : 'New seller'}</span></Link><span className={`sm ${g.ship ? 'subc' : 'ok b'}`}>{shipNote(g, dest)}</span></div>
+      <div className="cg"><div>{t.g.map(g => <div className="cgp" key={g.s.id}><div className="cgp-h"><Link className="row nw" href={storeHref(g.s.h)}><Logo s={g.s} c="sm2" /><b className="u">{g.s.n}</b><span className="sm mut">{g.s.fb ? g.s.pos + '% positive' : 'New seller'}</span></Link><span className={`sm ${g.ship ? 'subc' : 'ok b'}`}>{shipNote(g, dest, plus)}</span></div>
         {g.items.map((c: any) => <div className="ci" key={c.k}><Link className="ph" href={itemHref(c.id)}><Img k={c.p.im[c.v || 0]} /></Link><div><Link className="b u" style={{ fontSize: 15 }} href={itemHref(c.id)}>{c.p.t}</Link><div className="sm mut">{c.p.cond}{c.size ? `, size ${c.size}` : ''}{c.note ? `, ${c.note}` : ''}</div><button className="a sm" style={{ marginTop: 6 }} onClick={() => removeItem(c.k)}>Remove</button> <span className="mut sm">/</span> <button className="a sm" onClick={() => { if (!watch.has(c.id)) toggleWatch(c.id); removeItem(c.k); toast('Moved to your watchlist'); }}>Move to watchlist</button></div>
           <div className="row nw" style={{ justifyContent: 'flex-end' }}><span className="qty"><button onClick={() => changeQty(c.k, -1)} aria-label="Decrease">−</button><span>{c.qty}</span><button onClick={() => changeQty(c.k, 1)} aria-label="Increase">+</button></span><b style={{ minWidth: 92, textAlign: 'right', fontSize: 16 }}>{usd(c.price * c.qty)}</b></div></div>)}{upsell(g)}</div>)}</div>
         <aside className="box sum"><h2 style={{ fontSize: 18, marginBottom: 8 }}>Order summary</h2><Summary t={t} count={cartCount} />
