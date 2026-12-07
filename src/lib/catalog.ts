@@ -66,3 +66,7 @@ export const mk: any = c.mk;
 export const shipCfg: any = c.shipCfg;
 export const shipProp: any = c.shipProp;
 export const CREATORS: any = c.CREATORS;
+export const UPC: any = c.UPC;
+export const LVC: any = c.LVC;
+export const LVQ: any = c.LVQ;
+export const NAMES: any = c.NAMES;

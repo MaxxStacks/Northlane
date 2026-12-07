@@ -11,6 +11,9 @@ const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf
 const proto = 'file://' + path.resolve('reference/prototype/index.html');
 // [name, prototype hash, app path]. Add a row when a page is ported.
 const PAGES = [
+  ['live', '#live', '/live'],
+  ['creators', '#creators', '/creators'],
+  ['picks', '#picks', '/picks'],
   ['sell', '#sell', '/sell'],
   ['help', '#help', '/help'],
   ['case-new', '#support-case', '/help/case'],
@@ -30,7 +33,7 @@ const PAGES = [
 ];
 const WIDTHS = [1440, 390];
 // Time-driven nodes are hidden on both sides so they do not count as differences.
-const MASK = '#tick,[data-end],[data-bid],[data-bids],.cd{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';
+const MASK = '#tick,[data-end],[data-bid],[data-bids],[data-lvw],#lv-chat>*,video,.cd{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';
 
 const out = '.visual'; fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });

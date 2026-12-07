@@ -18,9 +18,9 @@ Done = passes `npm run visual` at 1440 px and 390 px. Everything runs on sample 
 | `hub` (seller dashboard: import, features, listing audit, fee calculator, ads, coupons, tickers, promotions, upsells, live, messages, payouts) | `/seller` | Not started |
 | `admin` (stores, listings, fees and plans, monetization, cases, creators, reports) | `/admin` | Not started |
 | `help`, `support-case`, support chat (article search and topics, who-to-contact panel, Northlane support chat, four-step case form) | `/help`, `/help/case` | Done (0.000%; seven search, chat and case states compared side by side) |
-| `live` (live room, chat, live deals, recently live banner) | `/live` | Not started |
+| `live` (live room with video, viewer count, pinned product at the show price, flash deal, live chat, recently-live banner and shelf, coming-up shelf, add or buy at the show price, upcoming shows with reminders) | `/live` | Done (0.001–0.006%; flows compared side by side). Simulated: the stream is a video file and the audience and chat are scripted |
 | `bundles` | `/bundles` | Done (0.002%) |
-| `creators`, `picks` (creator program, storefronts) | `/creators`, `/picks` | Not started |
+| `creators`, `picks` (program terms, join, dashboard with clicks, sales and earnings, highest-paying listings, links, picks page, creator video on a listing, creator link button on listings) | `/creators`, `/picks` | Done (0.000–0.004%). Simulated: links are display-only and nothing is tracked or paid |
 
 Unported paths render a "not ported yet" notice.
 

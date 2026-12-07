@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CAT, P, M, OTHER, DN, DIM, PAYN, BID, RV, usd, num, st, sp, pr, live, cur, inc, pct, off, rsum, shipTo, sc, gtin, mpn, itemNo, serial, level, auth, dfmt, liveOf, flashOn, pocket } from '@/lib/catalog';
+import { CAT, P, M, OTHER, DN, DIM, PAYN, BID, RV, usd, num, st, sp, pr, live, cur, inc, pct, off, rsum, shipTo, sc, gtin, mpn, itemNo, serial, level, auth, affRate, dfmt, liveOf, flashOn, pocket } from '@/lib/catalog';
 import { itemHref, searchHref, storeHref } from '@/lib/routes';
 import { useStore } from './Store';
 import { useChat } from './Chat';
@@ -36,7 +36,7 @@ function PriceChart({ p }: { p: any }) {
 
 export function ItemView({ id }: { id: number }) {
   const p = pr(id);
-  const { watch, follow, toggleWatch, toggleFollow, toast, addItem, addOffer, clip, promo, dest, setDest, alerts: alertsOn, toggleAlert, lists, toggleInList, createList, plus, showModal, myStore } = useStore(), router = useRouter();
+  const { watch, follow, toggleWatch, toggleFollow, toast, addItem, addOffer, clip, promo, dest, setDest, alerts: alertsOn, toggleAlert, lists, toggleInList, createList, plus, showModal, myStore, creator, updateCreator } = useStore(), router = useRouter();
   const { openChat } = useChat();
   const [im, setIm] = useState<number | 'v' | 'c'>(0), [qty, setQty] = useState(1), [size, setSize] = useState(p?.sizes ? 'M' : ''), [tab, setTab] = useState('about');
   const [auc, setAuc] = useState(() => p ? { bid: p.bid, bids: p.bids, you: p.you, mine: p.mine, max: p.max, hist: p.hist } : null);
@@ -121,6 +121,7 @@ export function ItemView({ id }: { id: number }) {
           {show ? <Link className="cpn" style={{ borderColor: 'var(--red)', background: '#fdf3f2' }} href="/live"><span><span className="tag rd">Live</span> <b>{show.off + (flashOn(show) ? 5 : 0)}% off</b> right now in {st(show.sid).n}'s live show</span><span className="a">Watch and buy</span></Link> : null}
           <div className="row" style={{ gap: 8 }}><button className="btn sml q" onClick={() => toggleAlert(p.id)}>{alertsOn.has(p.id) ? 'Alert on: price drop and restock' : 'Alert me on price drop'}</button>
             <details className="pop"><summary className="btn sml q">Add to list</summary><div className="pop-m">{Object.keys(lists).map(n => <button key={n} onClick={() => toggleInList(p.id, n)}>{lists[n]!.includes(p.id) ? '✓ ' : ''}{n}</button>)}<form className="row nw" style={{ padding: 6 }} onSubmit={e => { e.preventDefault(); if (!newList.trim()) return; createList(newList.trim(), p.id); setNewList(''); }}><input id="nl-n" placeholder="New list" required aria-label="New list name" value={newList} onChange={e => setNewList(e.target.value)} style={{ height: 34, flex: 1, minWidth: 0 }} /><button className="btn sml" type="submit">Create</button></form></div></details>
+            {creator && affRate(p) ? <button className="btn sml s" onClick={() => { updateCreator(c => ({ ...c, link: p.id, clicks: c.clicks + 3 })); toast('Creator link ready'); router.push('/creators'); }}>Creator link, earn {affRate(p)}%</button> : null}
           </div>
           {cp && p.fmt === 'buy' ? <div className="cpn"><span>Coupon: <b>{cp.pct}% off</b> at {s.n} with code <b>{cp.code}</b></span><button className="a" onClick={() => clip(cp.code)}>{promo && promo.code === cp.code ? 'Applied' : 'Apply to cart'}</button></div> : null}
           {s.vol && p.fmt === 'buy' ? <div className="sm subc"><b>Volume pricing:</b> buy 2 and save 5%, buy 3 or more and save 10%.</div> : null}

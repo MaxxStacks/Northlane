@@ -12,6 +12,7 @@ export const searchActions = {
   tab: (t: string, onSearch: boolean) => (q: SearchQ): SearchQ => { const n = onSearch ? { ...q } : { ...Q0(), view: q.view }; n.tab = t; if (t === 'auc' && n.sort === 'best') n.sort = 'ending'; return n; },
   query: (text: string, c: '' | number) => (q: SearchQ): SearchQ => ({ ...Q0(), sort: q.sort === 'ending' ? 'best' : q.sort, view: q.view, q: text, c }),
 };
+export type Creator = { h: string; code: string; picks: number[]; clicks: number; sales: number; earn: number; link: number };
 type Ctx = {
   watch: Set<number>; follow: Set<number>; cartCount: number; credit: number;
   dest: 'US' | 'CA'; setDest(d: 'US' | 'CA'): void; cart: CartItem[]; promo: Promo; orders: any[];
@@ -30,6 +31,8 @@ type Ctx = {
   /** The store the signed-in seller owns (0 = the sample seller, store 1). */
   myStore: number; setMyStore(id: number): void;
   leads: { d: string; when: string; st: string; src: string }[]; addLead(d: string, src: string): void; markLead(d: string, st: string): void;
+  creator: Creator | null; joinCreator(h: string): void; updateCreator(f: (c: Creator) => Creator): void;
+  reminders: Set<number>; toggleReminder(i: number): void;
   /** Re-render after sample catalogue data was changed in place (reviews, questions). */
   bump(): void;
   /** Search filters are shared so the header, nav and results page act on one state, as in the prototype. */
@@ -85,6 +88,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [leads, setLeads] = useState<{ d: string; when: string; st: string; src: string }[]>(() => [...seedLeads]);
   const addLead = useCallback((d: string, src: string) => setLeads(l => (l.some(x => x.d === d) ? l : [{ d, when: 'Just now', st: 'New', src }, ...l])), []);
   const markLead = useCallback((d: string, st: string) => setLeads(l => l.map(x => (x.d === d ? { ...x, st } : x))), []);
+  const [creator, setCreator] = useState<Creator | null>(null);
+  const joinCreator = (h: string) => { setCreator({ h, code: h.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase() + '10', picks: [], clicks: 0, sales: 0, earn: 0, link: 0 }); toast('Welcome to the creator program'); };
+  const updateCreator = useCallback((f: (c: Creator) => Creator) => setCreator(c => (c ? f(c) : c)), []);
+  const [reminders, setReminders] = useState(() => new Set<number>());
+  const toggleReminder = (i: number) => { const on = reminders.has(i); setReminders(r => { const n = new Set(r); on ? n.delete(i) : n.add(i); return n; }); toast(on ? 'Reminder removed' : 'Reminder set for this show'); };
   const clip = useCallback((code: string) => {
     const s = S.find((x: any) => x.coupons.some((c: any) => c.code === code)); if (!s) { toast('That code is not valid'); return false; }
     const c = s.coupons.find((c: any) => c.code === code); setPromo({ code, sid: s.id, pct: c.pct }); toast(`Coupon ${code} applied: ${c.pct}% off at ${s.n}`); return true;
@@ -107,6 +115,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return done;
   };
   useEffect(() => { if (!modal) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') showModal(null); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [modal]);
-  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, leads, addLead, markLead, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
+  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, leads, addLead, markLead, creator, joinCreator, updateCreator, reminders, toggleReminder, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
   return <C.Provider value={value}>{children}<div id="modal" className="modal" hidden={!modal}>{modal ? <div className="dlg" role="dialog" aria-modal="true">{modal}</div> : null}</div><div className="toast" role="status" hidden={!msg}>{msg}</div></C.Provider>;
 }
