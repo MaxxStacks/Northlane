@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { CAT, SUB, S, P, live, usd, sp, cur, idx } from '@/lib/catalog';
 import { accountHref, itemHref, searchHref, storeHref } from '@/lib/routes';
-import { useStore } from './Store';
+import { searchActions, useStore } from './Store';
 import { Img, Logo } from './Tile';
 import { ChevR } from './icons';
 
@@ -18,7 +18,7 @@ function Ticker() {
 }
 
 function HeaderInner() {
-  const { watch, cartCount, credit, dest, setDest } = useStore();
+  const { watch, cartCount, credit, dest, setDest, search, setSearch } = useStore();
   const router = useRouter(), path = usePathname(), sq = useSearchParams();
   const [mega, setMega] = useState(false), [drawer, setDrawer] = useState(false), [q, setQ] = useState(''), [qc, setQc] = useState(''), [taOpen, setTaOpen] = useState(false);
   const box = useRef<HTMLFormElement>(null);
@@ -33,15 +33,18 @@ function HeaderInner() {
     return () => { document.removeEventListener('click', onDown); document.removeEventListener('keydown', onKey); };
   }, []);
   const L = useMemo(() => live(), []);
-  const onSearch = path === '/search', c = sq.get('c'), isDeal = sq.get('deal') === '1', isAuc = sq.get('tab') === 'auc';
-  const submit = (e?: React.FormEvent) => { e?.preventDefault(); setTaOpen(false); router.push(searchHref({ q: q.trim(), c: qc })); };
+  const onSearch = path === '/search', c = search.c === '' ? null : String(search.c), isDeal = search.deal, isAuc = search.tab === 'auc';
+  // nav links keep their crawlable href; a click applies the prototype's state change instead
+  const go = (f: Parameters<typeof setSearch>[0]) => (e: React.MouseEvent) => { e.preventDefault(); setSearch(f); setMega(false); setDrawer(false); router.push('/search'); };
+  useEffect(() => { setQ(search.q); }, [search.q]);
+  const submit = (e?: React.FormEvent) => { e?.preventDefault(); setTaOpen(false); (document.activeElement as HTMLElement)?.blur?.(); setSearch(searchActions.query(q, qc === '' ? '' : +qc)); router.push('/search'); };
   const term = q.trim().toLowerCase();
   const hits = term.length < 2 ? [] : L.filter((p: any) => term.split(/\s+/).every(w => idx(p).includes(w))).slice(0, 5);
   const stores = term.length < 2 ? [] : S.filter((s: any) => s.n.toLowerCase().includes(term)).slice(0, 2);
   return (
     <>
       <div className="top"><div className="w">
-        <span>Hi, Sample Buyer</span><Link href={searchHref({ deal: 1 })} className="hid">Daily deals</Link><Link href="/stores" className="hid">Stores</Link><Link href="/help" className="hid">Help</Link>
+        <span>Hi, Sample Buyer</span><Link href={searchHref({ deal: 1 })} onClick={go(searchActions.deals())} className="hid">Daily deals</Link><Link href="/stores" className="hid">Stores</Link><Link href="/help" className="hid">Help</Link>
         <Ticker />
         <label className="row nw" style={{ gap: 4 }} htmlFor="dest">Ship to<select id="dest" aria-label="Ship to country" value={dest} onChange={e => setDest(e.target.value as 'US' | 'CA')}><option value="US">United States</option><option value="CA">Canada</option></select></label>
         <Link href={accountHref('plus')} className="hid">Credit <b id="c-cr">{usd(credit)}</b></Link><Link href={accountHref('watch')}>Watchlist<span className="cnt" id="c-w">{watch.size}</span></Link><Link href={accountHref('sum')}>My Northlane</Link><Link href="/cart">Cart<span className="cnt" id="c-c">{cartCount}</span></Link>
@@ -66,20 +69,20 @@ function HeaderInner() {
           </form>
         </div></div>
         <nav className="nav" aria-label="Categories"><div className="w" id="nav">
-          {CAT.map((x: string, i: number) => <Link href={searchHref({ c: i })} className={onSearch && c !== null && +c === i ? 'on' : ''} key={x}>{x}</Link>)}
-          <Link href={searchHref({ deal: 1 })} className={onSearch && isDeal ? 'on' : ''}>Daily deals</Link><Link href={searchHref({ tab: 'auc' })} className={onSearch && isAuc ? 'on' : ''}>Auctions</Link>
+          {CAT.map((x: string, i: number) => <Link href={searchHref({ c: i })} onClick={go(searchActions.cat(i))} className={onSearch && c !== null && +c === i ? 'on' : ''} key={x}>{x}</Link>)}
+          <Link href={searchHref({ deal: 1 })} onClick={go(searchActions.deals())} className={onSearch && isDeal ? 'on' : ''}>Daily deals</Link><Link href={searchHref({ tab: 'auc' })} onClick={go(searchActions.tab('auc', onSearch))} className={onSearch && isAuc ? 'on' : ''}>Auctions</Link>
           <Link href="/live" className={path === '/live' ? 'on' : ''}>Live</Link><Link href="/stores" className={path === '/stores' ? 'on' : ''}>Stores</Link><Link href="/seller" className={path.startsWith('/seller') ? 'on' : ''}>Seller hub</Link><Link href="/admin" className={path.startsWith('/admin') ? 'on' : ''}>Admin</Link>
         </div></nav>
         <div className="mega" id="mega" hidden={!mega}><div className="w">
-          {CAT.map((x: string, i: number) => <div key={x}><h3><Link href={searchHref({ c: i })} style={{ color: 'var(--ink)' }}>{x}</Link></h3>{SUB[i].map((su: string) => <Link href={searchHref({ c: i, sub: su })} key={su}>{su} <span className="mut sm">{L.filter((p: any) => p.c === i && p.sub === su).length}</span></Link>)}</div>)}
+          {CAT.map((x: string, i: number) => <div key={x}><h3><Link href={searchHref({ c: i })} onClick={go(searchActions.cat(i))} style={{ color: 'var(--ink)' }}>{x}</Link></h3>{SUB[i].map((su: string) => <Link href={searchHref({ c: i, sub: su })} onClick={go(searchActions.cat(i, su))} key={su}>{su} <span className="mut sm">{L.filter((p: any) => p.c === i && p.sub === su).length}</span></Link>)}</div>)}
           <div><h3>Top stores</h3>{[...S].sort((a: any, b: any) => b.fb - a.fb).slice(0, 5).map((s: any) => <Link href={storeHref(s.h)} key={s.id}>{s.n}</Link>)}<Link className="a" href="/stores" style={{ color: 'var(--blue)', marginTop: 4 }}>All stores</Link></div>
         </div></div>
       </div>
       <div id="drw" className="drw" hidden={!drawer} onClick={e => { if (e.target === e.currentTarget) setDrawer(false); }}><aside className="drw-p" id="drw-p" aria-label="Menu">
         <div className="drw-t"><span><b style={{ fontSize: 16 }}>Hi, Sample Buyer</b><br /><Link className="a sm" href={accountHref('sum')} style={{ display: 'inline', padding: 0 }}>My Northlane</Link></span><button className="arr" aria-label="Close menu" onClick={() => setDrawer(false)}>✕</button></div>
         <h3>Shop by category</h3>
-        {CAT.map((x: string, i: number) => <details key={x}><summary>{x}<ChevR /></summary><Link href={searchHref({ c: i })}>All {x.toLowerCase()} <span className="mut sm">{L.filter((p: any) => p.c === i).length}</span></Link>{SUB[i].map((su: string) => <Link href={searchHref({ c: i, sub: su })} key={su}>{su} <span className="mut sm">{L.filter((p: any) => p.c === i && p.sub === su).length}</span></Link>)}</details>)}
-        <h3>Ways to shop</h3><Link href={searchHref({ deal: 1 })}>Daily deals</Link><Link href={searchHref({ tab: 'auc' })}>Auctions</Link><Link href="/live">Live shopping</Link><Link href="/bundles">Bundles</Link><Link href="/stores">Stores</Link>
+        {CAT.map((x: string, i: number) => <details key={x}><summary>{x}<ChevR /></summary><Link href={searchHref({ c: i })} onClick={go(searchActions.cat(i))}>All {x.toLowerCase()} <span className="mut sm">{L.filter((p: any) => p.c === i).length}</span></Link>{SUB[i].map((su: string) => <Link href={searchHref({ c: i, sub: su })} onClick={go(searchActions.cat(i, su))} key={su}>{su} <span className="mut sm">{L.filter((p: any) => p.c === i && p.sub === su).length}</span></Link>)}</details>)}
+        <h3>Ways to shop</h3><Link href={searchHref({ deal: 1 })} onClick={go(searchActions.deals())}>Daily deals</Link><Link href={searchHref({ tab: 'auc' })} onClick={go(searchActions.tab('auc', onSearch))}>Auctions</Link><Link href="/live">Live shopping</Link><Link href="/bundles">Bundles</Link><Link href="/stores">Stores</Link>
         <h3>My Northlane</h3><Link href={accountHref('bids')}>Bids and offers</Link><Link href={accountHref('watch')}>Watchlist <span className="mut sm">{watch.size}</span></Link><Link href={accountHref('buys')}>Purchases</Link><Link href={accountHref('searches')}>Saved searches</Link><Link href={accountHref('msgs')}>Messages</Link><Link href="/cart">Cart <span className="mut sm">{cartCount}</span></Link>
         <h3>Sell and earn</h3><Link href="/sell">Import your Shopify store</Link><Link href="/seller">Seller hub</Link><Link href="/creators">Creator program</Link><h3>Help</h3><Link href="/help">Help and support</Link><Link href="/help/case">Open a case</Link><h3>Operator</h3><Link href="/admin">Marketplace admin</Link>
       </aside></div>

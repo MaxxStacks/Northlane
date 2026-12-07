@@ -8,10 +8,10 @@ Done = passes `npm run visual` at 1440 px and 390 px. Everything runs on sample 
 |---|---|---|
 | Shell: top bar, ticker, ship-to, header, search with suggestions, category menu, sidebar menu, footer | all | Done |
 | `home` | `/` | Done (0.002% / 0.001%) |
-| `search` (filters, sort, list and grid, deals, auctions, saved searches) | `/search` | Not started |
+| `search` (category and subcategory, price, condition, ships-to, shipping included, deals and seller filters; auction / buy now / offers tabs; six sorts; list and gallery; sponsored label; save search) | `/search` | Done (0.013%; eleven filter, nav and menu states also compared side by side) |
 | `item-N` (gallery, video, specs, identifiers, pay-later, shipping to US/CA, bids, reviews, Q&A, price history, upsell, coupon, live banner, seller fee panel, compare, other sellers) | `/item/N` | Done (0.005–0.007% on four listings). Simplified: bidding does not simulate rival bidders; cart only counts items. Waiting on other pages: make offer, write a review, checkout |
 | `store-handle` (seller page: announcement bar, ticker, banner, featured listing, coupons, promotions, volume pricing, live offer, shop / sale / about / feedback tabs, store search and sort) | `/store/handle` | Done (0.001–0.006% on three stores; tabs and search also compared) |
-| `stores` | `/stores` | Not started |
+| `stores` | `/stores` | Done (0.002–0.003%) |
 | `account` (bids, offers, watchlist, purchases, saved searches, messages, membership, credit) | `/account` | Not started |
 | `cart` (multi-store cart, coupons, pay-later, checkout) | `/cart` | Not started |
 | `sell` (import your store) | `/sell` | Not started |
@@ -30,11 +30,12 @@ Unported paths render a "not ported yet" notice.
 |---|---|
 | Watch / unwatch, save seller, toasts | Done (in memory) |
 | Banner rotation, rails, countdowns, activity ticker | Done |
-| Ship-to country changes shipping text and prices | Wired on the product page; listing tiles still show US |
+| Ship-to country changes shipping text and prices | Wired on the product page and search; listing tiles in rails still show US |
 | Bids | Done on the product page (in memory) |
 | Cart, offers, orders | With their pages |
 | Docked seller conversation (store-labelled, "sent to the store's inbox and email" note, quick questions) | Done; replies simulated, nothing is emailed yet |
 | Support chat | Panel built; opens from the help page when that is ported |
+| Saved searches | Saved in memory; listed when the account page is ported |
 | Persistence across reloads | Data layer phase |
 
 ## Known gaps carried from the prototype

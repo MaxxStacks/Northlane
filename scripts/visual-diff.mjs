@@ -11,6 +11,8 @@ const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf
 const proto = 'file://' + path.resolve('reference/prototype/index.html');
 // [name, prototype hash, app path]. Add a row when a page is ported.
 const PAGES = [
+  ['search', '#search', '/search'],
+  ['stores', '#stores', '/stores'],
   ['home', '#home', '/'],
   ['item-buy', '#item-2', '/item/2'],
   ['item-auction', '#item-13', '/item/13'],

@@ -56,3 +56,4 @@ export const flashOn: any = c.flashOn;
 export const feeRows: any = c.feeRows;
 export const pocket: any = c.pocket;
 export const TH: any = c.TH;
+export const saved: any = c.saved;
