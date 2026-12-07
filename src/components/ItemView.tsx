@@ -36,7 +36,7 @@ function PriceChart({ p }: { p: any }) {
 
 export function ItemView({ id }: { id: number }) {
   const p = pr(id);
-  const { watch, follow, toggleWatch, toggleFollow, toast, addItem, addOffer, clip, promo, dest, setDest, alerts: alertsOn, toggleAlert, lists, toggleInList, createList, plus, showModal } = useStore(), router = useRouter();
+  const { watch, follow, toggleWatch, toggleFollow, toast, addItem, addOffer, clip, promo, dest, setDest, alerts: alertsOn, toggleAlert, lists, toggleInList, createList, plus, showModal, myStore } = useStore(), router = useRouter();
   const { openChat } = useChat();
   const [im, setIm] = useState<number | 'v' | 'c'>(0), [qty, setQty] = useState(1), [size, setSize] = useState(p?.sizes ? 'M' : ''), [tab, setTab] = useState('about');
   const [auc, setAuc] = useState(() => p ? { bid: p.bid, bids: p.bids, you: p.you, mine: p.mine, max: p.max, hist: p.hist } : null);
@@ -76,7 +76,7 @@ export function ItemView({ id }: { id: number }) {
   </>;
 
   // seller-only fee panel, shown on the sample seller's own listings (store 1), as in the prototype
-  const f = s.id === 1 ? pocket(p) : null;
+  const f = s.id === (myStore || 1) ? pocket(p) : null;
   const u = s.ups.id ? pr(s.ups.id) : null, ups = u && u.id !== p.id && !u.off && u.fmt === 'buy' && p.fmt === 'buy' ? u : null;
   const show = liveOf(p), cp = s.coupons[0];
   const x = shipTo(p, dest), home = sc(s) === dest, ot = dest === 'US' ? 'CA' : 'US';

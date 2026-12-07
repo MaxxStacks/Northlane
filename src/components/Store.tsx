@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { watch as seedWatch, follow as seedFollow, saved as seedSaved, orders as seedOrders, alerts as seedAlerts, lists as seedLists, second as seedSecond, cases as seedCases, st, pr, S, M } from '@/lib/catalog';
+import { watch as seedWatch, follow as seedFollow, saved as seedSaved, orders as seedOrders, alerts as seedAlerts, lists as seedLists, second as seedSecond, cases as seedCases, leads as seedLeads, st, pr, S, M } from '@/lib/catalog';
 import { Q0, type SearchQ } from '@/lib/search';
 export { Q0, type SearchQ };
 import { cartTotals, type CartItem, type Promo } from '@/lib/cart';
@@ -27,6 +27,9 @@ type Ctx = {
   second: { id: number; amt: number }[]; acceptSecond(i: number): void;
   cases: any[]; updateCases(f: (c: any[]) => any[]): void;
   removeSaved(i: number): void; markFeedback(i: number): void;
+  /** The store the signed-in seller owns (0 = the sample seller, store 1). */
+  myStore: number; setMyStore(id: number): void;
+  leads: { d: string; when: string; st: string; src: string }[]; addLead(d: string, src: string): void; markLead(d: string, st: string): void;
   /** Re-render after sample catalogue data was changed in place (reviews, questions). */
   bump(): void;
   /** Search filters are shared so the header, nav and results page act on one state, as in the prototype. */
@@ -78,6 +81,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [, setVer] = useState(0); const bump = useCallback(() => setVer(v => v + 1), []);
   const removeSaved = useCallback((i: number) => setSaved(l => l.filter((_, k) => k !== i)), []);
   const markFeedback = useCallback((i: number) => setOrders(l => l.map((o, k) => (k === i ? { ...o, fb: true } : o))), []);
+  const [myStore, setMyStore] = useState(0);
+  const [leads, setLeads] = useState<{ d: string; when: string; st: string; src: string }[]>(() => [...seedLeads]);
+  const addLead = useCallback((d: string, src: string) => setLeads(l => (l.some(x => x.d === d) ? l : [{ d, when: 'Just now', st: 'New', src }, ...l])), []);
+  const markLead = useCallback((d: string, st: string) => setLeads(l => l.map(x => (x.d === d ? { ...x, st } : x))), []);
   const clip = useCallback((code: string) => {
     const s = S.find((x: any) => x.coupons.some((c: any) => c.code === code)); if (!s) { toast('That code is not valid'); return false; }
     const c = s.coupons.find((c: any) => c.code === code); setPromo({ code, sid: s.id, pct: c.pct }); toast(`Coupon ${code} applied: ${c.pct}% off at ${s.n}`); return true;
@@ -100,6 +107,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return done;
   };
   useEffect(() => { if (!modal) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') showModal(null); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [modal]);
-  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
+  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, leads, addLead, markLead, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
   return <C.Provider value={value}>{children}<div id="modal" className="modal" hidden={!modal}>{modal ? <div className="dlg" role="dialog" aria-modal="true">{modal}</div> : null}</div><div className="toast" role="status" hidden={!msg}>{msg}</div></C.Provider>;
 }
