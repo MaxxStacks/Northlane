@@ -14,6 +14,7 @@ npm run build && npm run start
 
 - `reference/prototype/index.html` is the prototype, frozen. It is the source of truth for design and behaviour.
 - `src/app/globals.css` is the prototype's stylesheet, unchanged. Do not restyle; port markup so the same classes apply.
+- `node scripts/flow-seller-hub.mjs` and `node scripts/flow-admin.mjs` (app running, `BASE` set) run the same actions in both versions and compare each resulting screen.
 - `npm run visual` (app running) screenshots each ported page in the prototype and in the app at 1440 px and 390 px, and fails above 0.5% differing pixels. Output goes to `.visual/`.
 
 A page counts as ported only when it passes `npm run visual`. Status of every page and feature: `docs/ROADMAP.md`. Decisions and open questions: `docs/DECISIONS.md`.

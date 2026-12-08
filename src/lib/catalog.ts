@@ -70,3 +70,4 @@ export const UPC: any = c.UPC;
 export const LVC: any = c.LVC;
 export const LVQ: any = c.LVQ;
 export const NAMES: any = c.NAMES;
+export const affRev: any = c.affRev;

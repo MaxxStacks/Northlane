@@ -30,8 +30,8 @@ type Ctx = {
   removeSaved(i: number): void; markFeedback(i: number): void;
   /** The store the signed-in seller owns (0 = the sample seller, store 1). */
   myStore: number; setMyStore(id: number): void;
-  hubTab: string; setHubTab(t: string): void; importDomain: string; setImportDomain(d: string): void;
-  leads: { d: string; when: string; st: string; src: string }[]; addLead(d: string, src: string): void; markLead(d: string, st: string): void;
+  hubTab: string; setHubTab(t: string): void; adminTab: string; setAdminTab(t: string): void; importDomain: string; setImportDomain(d: string): void;
+  leads: { d: string; when: string; st: string; src: string }[]; addLead(d: string, src: string): void; markLead(d: string, st: string): void; setLeadStatus(i: number, st: string): void;
   creator: Creator | null; joinCreator(h: string): void; updateCreator(f: (c: Creator) => Creator): void;
   reminders: Set<number>; toggleReminder(i: number): void;
   /** Re-render after sample catalogue data was changed in place (reviews, questions). */
@@ -87,9 +87,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const markFeedback = useCallback((i: number) => setOrders(l => l.map((o, k) => (k === i ? { ...o, fb: true } : o))), []);
   const [myStore, setMyStore] = useState(0);
   const [hubTab, setHubTab] = useState('over');
+  const [adminTab, setAdminTab] = useState('over');
   const [importDomain, setImportDomain] = useState('');
   const [leads, setLeads] = useState<{ d: string; when: string; st: string; src: string }[]>(() => [...seedLeads]);
   const addLead = useCallback((d: string, src: string) => setLeads(l => (l.some(x => x.d === d) ? l : [{ d, when: 'Just now', st: 'New', src }, ...l])), []);
+  const setLeadStatus = useCallback((i: number, st: string) => setLeads(l => l.map((x, k) => (k === i ? { ...x, st } : x))), []);
   const markLead = useCallback((d: string, st: string) => setLeads(l => l.map(x => (x.d === d ? { ...x, st } : x))), []);
   const [creator, setCreator] = useState<Creator | null>(null);
   const joinCreator = (h: string) => { setCreator({ h, code: h.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase() + '10', picks: [], clicks: 0, sales: 0, earn: 0, link: 0 }); toast('Welcome to the creator program'); };
@@ -118,6 +120,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return done;
   };
   useEffect(() => { if (!modal) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') showModal(null); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [modal]);
-  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, hubTab, setHubTab, importDomain, setImportDomain, leads, addLead, markLead, creator, joinCreator, updateCreator, reminders, toggleReminder, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
+  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, hubTab, setHubTab, adminTab, setAdminTab, importDomain, setImportDomain, leads, addLead, markLead, setLeadStatus, creator, joinCreator, updateCreator, reminders, toggleReminder, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
   return <C.Provider value={value}>{children}<div id="modal" className="modal" hidden={!modal}>{modal ? <div className="dlg" role="dialog" aria-modal="true">{modal}</div> : null}</div><div className="toast" role="status" hidden={!msg}>{msg}</div></C.Provider>;
 }
