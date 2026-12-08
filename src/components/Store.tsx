@@ -90,7 +90,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [adminTab, setAdminTab] = useState('over');
   const [importDomain, setImportDomain] = useState('');
   const [leads, setLeads] = useState<{ d: string; when: string; st: string; src: string }[]>(() => [...seedLeads]);
-  const addLead = useCallback((d: string, src: string) => setLeads(l => (l.some(x => x.d === d) ? l : [{ d, when: 'Just now', st: 'New', src }, ...l])), []);
+  const addLead = useCallback((d: string, src: string) => {
+    setLeads(l => (l.some(x => x.d === d) ? l : [{ d, when: 'Just now', st: 'New', src }, ...l]));
+    // Stored for real when a database is configured; otherwise the request is refused and the lead stays in memory.
+    fetch('/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ domain: d, source: src }), keepalive: true }).catch(() => {});
+  }, []);
   const setLeadStatus = useCallback((i: number, st: string) => setLeads(l => l.map((x, k) => (k === i ? { ...x, st } : x))), []);
   const markLead = useCallback((d: string, st: string) => setLeads(l => l.map(x => (x.d === d ? { ...x, st } : x))), []);
   const [creator, setCreator] = useState<Creator | null>(null);

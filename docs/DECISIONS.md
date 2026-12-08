@@ -5,19 +5,22 @@
 - **CSS:** the prototype stylesheet, verbatim, as one global file. No Tailwind or component library: either would make pixel parity harder.
 - **Parity check:** automated screenshot diff against the frozen prototype (`npm run visual`), 0.5% threshold, 1440 px and 390 px.
 - **Routes:** real paths instead of hash routes (`/item/12`, `/store/meridian-time`).
-- **Hosting:** not chosen. Nothing in the code is tied to a host.
+- **Hosting:** Railway (app + Postgres). Nothing in the code is Railway-specific beyond `railway.json`.
+- **Leads:** stored in Postgres (`leads` table: store address, source, status, time). Optional webhook notification.
+- **Indexing:** off (`noindex` header and robots.txt) until `ALLOW_INDEXING=1`.
 
 ## Known issues in the sample-data phase
 - Sample data lives in memory in the browser. Seller, admin and buyer changes are lost on reload.
-- Auction clocks in the sample data start when the server process starts and again when the browser loads, so a long-running server can render a slightly stale first paint before the browser corrects it. Goes away with the data layer.
-- `/admin` and `/seller` have no sign-in. They must be gated before any public deployment.
+- Access control is two shared passwords (`ADMIN_PASSWORD`, `SITE_PASSWORD`) through HTTP Basic auth. Real accounts replace this in the data-layer phase.
+- Page content renders in the browser only (`ClientOnly` in the layout) so sample clocks cannot go stale on a long-running server. Remove it when pages read real data; server rendering is needed for the SEO work.
+- The lead rate limit is per server process and trusts the first `X-Forwarded-For` value. Good enough for a one-field form; revisit with real traffic.
 - Deliberate differences from the prototype: the page behind the order confirmation shows the emptied cart; the seller hub tab strip keeps its scroll position.
 
 ## Open (owner: Jonathan)
 - **Checkout model.** Hand off to each seller's Shopify checkout (recommended for launch: keeps Shop Pay and each store's pay-later options, and matches Shopify's sales-channel rules) or one Northlane checkout across stores (later).
 - **Name.** "Northlane" is a working name.
 - **Fee schedule.** Rates in `M` (catalog) are sample values.
-- **Database, auth, hosting.**
+- **Auth provider and the catalogue database schema** (Postgres on Railway is in place for leads).
 
 ## Order of work
 1. Port every page to parity (done; sample data).

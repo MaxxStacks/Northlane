@@ -6,6 +6,8 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import fs from 'node:fs';
 import path from 'node:path';
+// When the app is password-protected, pass the admin password: PASSWORD=... (it also opens the rest of the site).
+const CREDS = process.env.PASSWORD ? { username: 'x', password: process.env.PASSWORD } : undefined;
 
 const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'http://localhost:3000';
 const proto = 'file://' + path.resolve('reference/prototype/index.html');
@@ -43,7 +45,7 @@ let worst = 0;
 for (const w of WIDTHS) for (const [name, hash, route] of PAGES) {
   const shots = [];
   for (const url of [proto + hash, base + route]) {
-    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: w, height: 900 }, httpCredentials: CREDS });
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.addStyleTag({ content: MASK });
     await page.evaluate(async () => { document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); await document.fonts.ready; await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); });

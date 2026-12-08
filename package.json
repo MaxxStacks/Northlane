@@ -11,16 +11,21 @@
   },
   "dependencies": {
     "next": "^15.1.0",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "pixelmatch": "^6.0.0",
     "playwright-core": "^1.49.0",
     "pngjs": "^7.0.0",
     "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

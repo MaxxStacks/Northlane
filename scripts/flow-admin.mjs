@@ -1,8 +1,10 @@
 // Side-by-side behaviour check for the admin console. Usage: BASE=http://localhost:3000 node scripts/flow-admin.mjs
 import { chromium } from 'playwright-core'; import pixelmatch from 'pixelmatch'; import { PNG } from 'pngjs'; import path from 'node:path'; import fs from 'node:fs';
+// When the app is password-protected, pass the admin password: PASSWORD=... (it also opens the rest of the site).
+const CREDS = process.env.PASSWORD ? { username: 'x', password: process.env.PASSWORD } : undefined;
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' }); const ok = (n, c) => console.log(c ? 'PASS' : 'FAIL', n);
 const errs = []; const CSS = '#tick,[data-end],[data-bid],[data-bids],.toast{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';
-const mk = async url => { const pg = await b.newPage({ viewport: { width: 1440, height: 1500 } }); pg.on('pageerror', e => errs.push(e.message)); await pg.goto(url, { waitUntil: 'networkidle' }); await pg.addStyleTag({ content: CSS }); return pg; };
+const mk = async url => { const pg = await b.newPage({ viewport: { width: 1440, height: 1500 }, httpCredentials: CREDS }); pg.on('pageerror', e => errs.push(e.message)); await pg.goto(url, { waitUntil: 'networkidle' }); await pg.addStyleTag({ content: CSS }); return pg; };
 const BASE = process.env.BASE || 'http://localhost:3000';
 const a = await mk('file://' + path.resolve('reference/prototype/index.html') + '#admin'), n = await mk(BASE + '/admin'), both = [a, n];
 const each = async f => { for (const p of both) await f(p); };

@@ -1,0 +1,3 @@
+export const dynamic = 'force-dynamic';
+/** Liveness check for the host. Deliberately does not touch the database. */
+export function GET() { return Response.json({ status: 'ok' }); }

@@ -1,9 +1,11 @@
 // Side-by-side behaviour check for the seller hub: runs the same actions in the prototype and the app
 // and compares the screen after each. Usage: BASE=http://localhost:3000 node scripts/flow-seller-hub.mjs
 import { chromium } from 'playwright-core'; import pixelmatch from 'pixelmatch'; import { PNG } from 'pngjs'; import path from 'node:path'; import fs from 'node:fs';
+// When the app is password-protected, pass the admin password: PASSWORD=... (it also opens the rest of the site).
+const CREDS = process.env.PASSWORD ? { username: 'x', password: process.env.PASSWORD } : undefined;
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' }); const ok = (n, c) => console.log(c ? 'PASS' : 'FAIL', n);
 const errs = []; const CSS = '#tick,[data-end],[data-bid],[data-bids],[data-lvw],[data-lvo],[data-lvs],[data-ago],#lv-chat>*,video,.toast{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';
-const mk = async url => { const pg = await b.newPage({ viewport: { width: 1440, height: 1700 } }); pg.on('pageerror', e => errs.push(e.message)); await pg.goto(url, { waitUntil: 'networkidle' }); await pg.addStyleTag({ content: CSS }); return pg; };
+const mk = async url => { const pg = await b.newPage({ viewport: { width: 1440, height: 1700 }, httpCredentials: CREDS }); pg.on('pageerror', e => errs.push(e.message)); await pg.goto(url, { waitUntil: 'networkidle' }); await pg.addStyleTag({ content: CSS }); return pg; };
 const a = await mk('file://' + path.resolve('reference/prototype/index.html') + '#hub'), n = await mk((process.env.BASE || 'http://localhost:3000') + '/seller'), both = [a, n];
 const each = async f => { for (const p of both) await f(p); };
 let k = 0; const cmp = async name => { await each(p => p.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); })); await new Promise(r => setTimeout(r, 600)); await each(p => p.addStyleTag({ content: CSS })); const [x, y] = await Promise.all(both.map(async p => PNG.sync.read(await p.screenshot()))); const d = pixelmatch(x.data, y.data, null, x.width, x.height, { threshold: 0.1 }); const pct = 100 * d / (x.width * x.height); if (pct >= .5) { k++; fs.mkdirSync('.visual', { recursive: true }); fs.writeFileSync(`.visual/hub${k}-a.png`, PNG.sync.write(x)); fs.writeFileSync(`.visual/hub${k}-b.png`, PNG.sync.write(y)); } ok(`${name}: ${pct.toFixed(3)}% differing${pct >= .5 ? ' -> hub' + k : ''}`, pct < 0.5); };

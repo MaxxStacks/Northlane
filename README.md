@@ -30,4 +30,10 @@ reference/         the prototype
 scripts/           visual-diff.mjs
 ```
 
-Everything is still sample data. No Shopify, payment, email or database connection exists yet.
+## Deploying
+
+See `docs/DEPLOY.md`. Environment variables are listed in `.env.example`. In production `/admin` and `/seller` stay disabled until `ADMIN_PASSWORD` is set.
+
+The check scripts sign in when you pass `PASSWORD=<admin password>`.
+
+The catalogue is still sample data. The only real data path is seller-lead capture (`/api/leads`, Postgres). No Shopify, payment or email connection exists yet.
