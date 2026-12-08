@@ -30,6 +30,7 @@ type Ctx = {
   removeSaved(i: number): void; markFeedback(i: number): void;
   /** The store the signed-in seller owns (0 = the sample seller, store 1). */
   myStore: number; setMyStore(id: number): void;
+  hubTab: string; setHubTab(t: string): void; importDomain: string; setImportDomain(d: string): void;
   leads: { d: string; when: string; st: string; src: string }[]; addLead(d: string, src: string): void; markLead(d: string, st: string): void;
   creator: Creator | null; joinCreator(h: string): void; updateCreator(f: (c: Creator) => Creator): void;
   reminders: Set<number>; toggleReminder(i: number): void;
@@ -85,6 +86,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const removeSaved = useCallback((i: number) => setSaved(l => l.filter((_, k) => k !== i)), []);
   const markFeedback = useCallback((i: number) => setOrders(l => l.map((o, k) => (k === i ? { ...o, fb: true } : o))), []);
   const [myStore, setMyStore] = useState(0);
+  const [hubTab, setHubTab] = useState('over');
+  const [importDomain, setImportDomain] = useState('');
   const [leads, setLeads] = useState<{ d: string; when: string; st: string; src: string }[]>(() => [...seedLeads]);
   const addLead = useCallback((d: string, src: string) => setLeads(l => (l.some(x => x.d === d) ? l : [{ d, when: 'Just now', st: 'New', src }, ...l])), []);
   const markLead = useCallback((d: string, st: string) => setLeads(l => l.map(x => (x.d === d ? { ...x, st } : x))), []);
@@ -115,6 +118,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return done;
   };
   useEffect(() => { if (!modal) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') showModal(null); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, [modal]);
-  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, leads, addLead, markLead, creator, joinCreator, updateCreator, reminders, toggleReminder, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
+  const value: Ctx = { watch, follow, cartCount, credit, dest, setDest, cart, promo, orders, addItem, addOffer, removeItem, changeQty, clip, placeOrder, showModal, offers, addOfferRecord, acceptCounter, alerts, toggleAlert, lists, toggleInList, createList, deleteList, plus, togglePlus, second, acceptSecond, cases, updateCases, removeSaved, markFeedback, myStore, setMyStore, hubTab, setHubTab, importDomain, setImportDomain, leads, addLead, markLead, creator, joinCreator, updateCreator, reminders, toggleReminder, bump, search, setSearch, saved, saveSearch, toggleWatch, toggleFollow, toast };
   return <C.Provider value={value}>{children}<div id="modal" className="modal" hidden={!modal}>{modal ? <div className="dlg" role="dialog" aria-modal="true">{modal}</div> : null}</div><div className="toast" role="status" hidden={!msg}>{msg}</div></C.Provider>;
 }

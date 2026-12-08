@@ -17,7 +17,7 @@ const LINES = ['Reading products', 'Pulling variants and stock levels', 'Copying
  * screen is a stand-in, and the catalogue is a fixed sample. Each store address entered is kept as a lead.
  */
 export function SellView() {
-  const sq = useSearchParams(), { addLead, markLead, setMyStore, myStore, toast, bump } = useStore();
+  const sq = useSearchParams(), { addLead, markLead, setMyStore, myStore, setHubTab, setImportDomain, toast, bump } = useStore();
   const first = clean(sq.get('store') || '');
   const [step, setStep] = useState(0), [auth, setAuth] = useState(first.length > 1), [domain, setDomain] = useState(first), [name, setName] = useState(title(first)), [input, setInput] = useState(first), [err, setErr] = useState('');
   const [prog, setProg] = useState(0), [items, setItems] = useState<any[]>([]), [loc, setLoc] = useState('Toronto, Ontario'), [tag, setTag] = useState('Independent store, now selling on Northlane.'), [perr, setPerr] = useState('');
@@ -39,7 +39,7 @@ export function SellView() {
     const s: any = { id: S.length + 1, h, n, loc: loc.trim() || 'Toronto, Ontario', since: new Date().getFullYear(), pos: 0, fb: 0, sold: 0, fol: 0, ship: '2 business days', d: [0, 0, 0, 0], pay: { shop: 1, klarna: 1, afterpay: 1, sezzle: 1, affirm: 1 }, plan: 'Starter', status: 'Active', feat: false, gmv: 0, fx: { auc: 1, offers: 1, video: 1, qa: 1, alerts: 1 }, tag: tag.trim() };
     Object.assign(s, { coupons: [], vol: false, aff: { on: 1, rate: 8 }, ann: '', hero: 0, fixes: 3, revImp: false, revPush: false, exps: [], tick: { on: 0, msgs: [] }, promos: [], ups: { id: 0, off: 10 } }); shipCfg(s, -1); S.push(s);
     on.forEach(it => { const p = mk([it.t, s.id, it.c, it.sub, it.price, 0, it.im], P.length); p.t = it.t; p.stock = it.stock; p.sold = 0; p.watchers = 0; p.dist = [0, 0, 0, 0, 0]; p.revs = []; Object.assign(p, { descLen: 120, noGtin: false, specOk: false, boost: 0, qa: [] }); shipProp(p); P.push(p); });
-    setMyStore(s.id); markLead(domain, 'Onboarded'); setStep(3); toast(`${on.length} listings published`); bump();
+    setMyStore(s.id); setHubTab('audit'); setImportDomain(domain); markLead(domain, 'Onboarded'); setStep(3); toast(`${on.length} listings published`); bump();
   };
   const names = ['Connect store', 'Import catalogue', 'Review listings', 'Go live'];
   const shown = LINES.filter((_, i) => prog >= (i + 1) * 18);
